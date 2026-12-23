@@ -5,7 +5,7 @@
 Give your AI agent a spending leash, not your treasury key. A post-quantum treasury and bounded AI agent spending vault built for Stellar Protocol 30 ("Bell").
 
 - **Live Public App (GitHub Pages):** https://xoqoniy.github.io/leash/
-- **Demo Video (2 min live Testnet walkthrough):** https://youtu.be/GlIr2c4is5E
+- **Demo Video (2 min live Testnet walkthrough):** https://youtu.be/zM90CTh5SxM
 - **Live Testnet Contract (Stellar Expert):** https://stellar.expert/explorer/testnet/contract/CC32WT7L55WGLJFHN6A3L3U5AZVPOG34L4VNNBJL6TGKGVEVLQ73M4PW
 
 ## Architecture
