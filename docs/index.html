@@ -49,7 +49,7 @@
     a:hover { text-decoration: underline; }
     code, .mono { font-family: var(--mono); font-size: 0.88em; }
     p code, li code, td code { background: var(--surface-2); padding: 2px 6px; border-radius: 4px; color: var(--ink); }
-    .wrap { max-width: 1088px; margin: 0 auto; padding: 0 24px; }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
 
     /* Navigation: quiet, words alone */
     .topbar {
@@ -294,42 +294,49 @@
     .compare-list li strong { display: block; font-weight: 500; color: var(--ink); margin-bottom: 4px; }
     .compare-list li span { color: var(--ink-2); font-size: 14.5px; }
 
-    /* Centerpiece: Interactive On-Chain Policy Gate Visualizer */
+    /* Demo 2-column layout: scenarios left, sticky execution trace right */
+    .demo-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 980px) { .demo-layout { grid-template-columns: 1fr; } }
+
+    /* Centerpiece: Sticky Interactive On-Chain Policy Gate Visualizer */
     .gate-box {
+      position: sticky;
+      top: 84px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 24px;
-      margin-bottom: 32px;
     }
     .gate-header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: baseline;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 24px;
+      gap: 8px;
+      margin-bottom: 20px;
     }
     .gate-title { font-weight: 500; font-size: 15px; color: var(--ink); }
-    .gate-sub { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+    .gate-sub { font-family: var(--mono); font-size: 12px; color: var(--muted); }
     .gate-stage {
-      display: grid;
-      grid-template-columns: 1fr 72px 1.25fr 72px 1fr;
-      align-items: center;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
       gap: 0;
-    }
-    @media (max-width: 820px) {
-      .gate-stage { grid-template-columns: 1fr; gap: 12px; }
-      .gate-track { height: 28px; width: 2px; margin: 0 auto; }
     }
     .gate-node {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 16px;
+      padding: 14px 16px;
       transition: border-color 320ms var(--ease), background 320ms var(--ease);
     }
     .gate-node.active-ok { border-color: var(--ok-border); background: var(--ok-bg); }
+    .gate-node.active-defend { border-color: var(--ok-border); background: var(--ok-bg); }
     .gate-node.active-bad { border-color: var(--bad-border); background: var(--bad-bg); }
     .gate-node.active-run { border-color: var(--accent); background: var(--accent-soft); }
     .gate-node-name { font-weight: 500; font-size: 14.5px; color: var(--ink); }
@@ -337,36 +344,35 @@
 
     .gate-track {
       position: relative;
-      height: 2px;
+      width: 2px;
+      height: 32px;
       background: var(--border-strong);
-      margin: 0 8px;
+      margin: 0 auto;
     }
     .gate-packet {
       position: absolute;
-      top: -5px;
-      left: 0%;
+      left: -5px;
+      top: 0%;
       width: 12px;
       height: 12px;
       border-radius: 6px;
       background: var(--accent);
       opacity: 0;
-      transition: left 420ms var(--ease), opacity 220ms var(--ease), background 220ms var(--ease);
+      transition: top 380ms var(--ease), opacity 200ms var(--ease), background 200ms var(--ease);
     }
-    .gate-packet.running { opacity: 1; left: 82%; }
-    .gate-packet.passed { opacity: 1; left: 88%; background: var(--ok); }
-    .gate-packet.blocked { opacity: 1; left: 72%; background: var(--bad); }
+    .gate-packet.running { opacity: 1; top: 68%; }
+    .gate-packet.passed { opacity: 1; top: 72%; background: var(--ok); }
+    .gate-packet.blocked { opacity: 1; top: 60%; background: var(--ok); }
 
     .gate-caption {
       margin-top: 20px;
       padding-top: 16px;
       border-top: 1px solid var(--border);
-      font-size: 14px;
+      font-size: 13.5px;
       color: var(--ink-2);
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
+      flex-direction: column;
+      gap: 8px;
     }
 
     /* Demo Scenarios */
@@ -698,33 +704,7 @@
         <p class="sec-intro">Every button calls the deployed contract on Stellar Testnet. Click any scenario below to watch how the contract handles a normal payment, stops a prompt-injected agent, rejects a forged post-quantum signature, or accepts a real Testnet deposit.</p>
       </div>
 
-      <div class="gate-box">
-        <div class="gate-header">
-          <span class="gate-title">On-chain execution trace</span>
-          <span class="gate-sub" id="gateStateText">Select a scenario below to run against live Soroban RPC</span>
-        </div>
-        <div class="gate-stage">
-          <div class="gate-node" id="nodeLeft">
-            <div class="gate-node-name" id="nodeLeftTitle">AI agent (Ed25519)</div>
-            <div class="gate-node-meta" id="nodeLeftMeta">Calls agent_pay</div>
-          </div>
-          <div class="gate-track"><div class="gate-packet" id="pktLeft"></div></div>
-          <div class="gate-node" id="nodeMid">
-            <div class="gate-node-name">OrbitGuard contract (Protocol 30)</div>
-            <div class="gate-node-meta" id="nodeMidMeta">Checks caps, 24h window, allowlist, ML-DSA-44</div>
-          </div>
-          <div class="gate-track"><div class="gate-packet" id="pktRight"></div></div>
-          <div class="gate-node" id="nodeRight">
-            <div class="gate-node-name" id="nodeRightTitle">Merchant / vault</div>
-            <div class="gate-node-meta" id="nodeRightMeta">Receives XLM only if rules pass</div>
-          </div>
-        </div>
-        <div class="gate-caption">
-          <span id="gateExplain">Scenarios 1 to 4 run real <code>simulateTransaction</code> calls on Testnet (no funds moved). Scenario 5 submits a real confirmed transaction via Friendbot.</span>
-          <span class="mono" style="font-size:12px; color:var(--muted);" id="gateLedger">Protocol 30</span>
-        </div>
-      </div>
-
+      <div class="demo-layout">
       <div class="scenario-list">
         <div class="scenario" id="sc1">
           <div class="sc-num">01</div>
@@ -784,6 +764,34 @@
           <div class="sc-ctl"><button class="btn btn-primary btn-sm" id="sc5Btn">Send 10 XLM</button></div>
           <div class="result" id="sc5Res"></div>
         </div>
+      </div>
+
+      <div class="gate-box">
+        <div class="gate-header">
+          <span class="gate-title">On-chain execution trace</span>
+          <span class="gate-sub" id="gateStateText">Ready on Testnet</span>
+        </div>
+        <div class="gate-stage">
+          <div class="gate-node" id="nodeLeft">
+            <div class="gate-node-name" id="nodeLeftTitle">AI agent (Ed25519)</div>
+            <div class="gate-node-meta" id="nodeLeftMeta">Calls agent_pay</div>
+          </div>
+          <div class="gate-track"><div class="gate-packet" id="pktLeft"></div></div>
+          <div class="gate-node" id="nodeMid">
+            <div class="gate-node-name">OrbitGuard contract (Protocol 30)</div>
+            <div class="gate-node-meta" id="nodeMidMeta">Checks caps, 24h window, allowlist, ML-DSA-44</div>
+          </div>
+          <div class="gate-track"><div class="gate-packet" id="pktRight"></div></div>
+          <div class="gate-node" id="nodeRight">
+            <div class="gate-node-name" id="nodeRightTitle">Merchant / vault</div>
+            <div class="gate-node-meta" id="nodeRightMeta">Receives XLM only if rules pass</div>
+          </div>
+        </div>
+        <div class="gate-caption">
+          <span id="gateExplain">Scenarios 01 to 04 run real <code>simulateTransaction</code> calls on Testnet (no funds moved). Scenario 05 submits a real confirmed transaction via Friendbot.</span>
+          <span class="mono" style="font-size:12px; color:var(--muted);" id="gateLedger">Protocol 30</span>
+        </div>
+      </div>
       </div>
     </div>
   </section>
@@ -899,7 +907,7 @@ agent.<span class="c-f">require_auth</span>();
         </details>
         <details>
           <summary>Why does the owner sign on a local Node server instead of a browser wallet?</summary>
-          <p>No browser wallet exposes NIST FIPS 204 ML-DSA-44 signing yet. For local interactive owner actions (`npm run dev`), signing runs in Node using gitignored Testnet keys. The contract only verifies the signature bytes, so any future hardware or browser wallet drops right in.</p>
+          <p>No browser wallet exposes NIST FIPS 204 ML-DSA-44 signing yet. For local interactive owner actions (<code>npm run dev</code>), signing runs in Node using gitignored Testnet keys. The contract only verifies the signature bytes, so any future hardware or browser wallet drops right in.</p>
         </details>
         <details>
           <summary>What is next after the hackathon?</summary>
@@ -985,8 +993,8 @@ agent.<span class="c-f">require_auth</span>();
         pL.classList.add('passed');
         requestAnimationFrame(() => pR.classList.add('passed'));
       } else if (mode === 'block') {
-        nM.classList.add('active-bad');
-        $('gateStateText').style.color = 'var(--bad)';
+        nM.classList.add('active-defend');
+        $('gateStateText').style.color = 'var(--ok)';
         pL.classList.add('blocked');
       }
     }
@@ -1146,12 +1154,12 @@ agent.<span class="c-f">require_auth</span>();
         if (rpc.Api.isSimulationError(sim)) {
           const e = parseErr(sim.error);
           setGate('block', {
-            midMeta: e ? `Blocked: ${e.name} (#${e.code})` : 'Blocked by contract',
+            midMeta: e ? `Defended: blocked ${e.name} (#${e.code})` : 'Defended by contract',
             rightMeta: '0 XLM transferred',
-            stateText: e ? `Stopped on-chain (${e.name})` : 'Stopped on-chain',
+            stateText: e ? `Attack stopped (${e.name})` : 'Attack stopped on-chain',
             explain: e ? e.human : 'The contract rejected the payment before tokens moved.',
           });
-          showResult(resId, 'block', e ? `Blocked: ${e.name}` : 'Blocked by contract', e ? e.human : 'The contract rejected the payment.',
+          showResult(resId, 'ok', e ? `Attack stopped on-chain (${e.name})` : 'Attack stopped on-chain', e ? e.human : 'The contract rejected the payment.',
             `call    agent_pay(${amountXlm} XLM)\nto      ${merchant}\nresult  ${e ? `Error(Contract, #${e.code}) ${e.name}` : sim.error}`);
         } else {
           const ret = sim.result && sim.result.retval ? scValToNative(sim.result.retval) : null;
@@ -1193,13 +1201,13 @@ agent.<span class="c-f">require_auth</span>();
         const sim = await server.simulateTransaction(tx);
         if (rpc.Api.isSimulationError(sim)) {
           setGate('block', {
-            midMeta: 'Rejected by ml_dsa_44_verify',
+            midMeta: 'Defended: rejected by ml_dsa_44_verify',
             rightMeta: 'Vault state unchanged',
-            stateText: 'Forged signature rejected by host',
+            stateText: 'Attack stopped (forged ML-DSA-44)',
             explain: 'Stellar Protocol 30 host function <code>ml_dsa_44_verify</code> rejected the forged signature before state changed.',
           });
-          showResult('sc4Res', 'block', 'Rejected: invalid ML-DSA-44 signature',
-            'The Protocol 30 host function <code>ml_dsa_44_verify</code> refused the forged bytes, leaving the vault unchanged.',
+          showResult('sc4Res', 'ok', 'Attack stopped: forged ML-DSA-44 signature rejected',
+            'Expected defense passed. The Protocol 30 host function <code>ml_dsa_44_verify</code> refused the forged bytes, leaving the vault unchanged.',
             `call    set_paused(true, <2420 random bytes>)\nresult  ${sim.error.split('\n')[0]}`);
         } else {
           showResult('sc4Res', 'ok', 'Unexpected', 'The forged signature was not rejected.');
