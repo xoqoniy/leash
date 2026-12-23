@@ -17,8 +17,11 @@ jobs:
           targets: wasm32v1-none
       - name: Run Soroban unit tests (ML-DSA-44)
         run: cargo test --locked
-      - name: Check Wasm release build
-        run: cargo build --target wasm32v1-none --release --locked
+      - name: Install Stellar CLI 30.1.0 and build Wasm
+        run: |
+          curl -sSL https://github.com/stellar/stellar-cli/releases/download/v30.1.0/stellar-cli-30.1.0-x86_64-unknown-linux-gnu.tar.gz | tar -xz -C /usr/local/bin stellar
+          stellar --version
+          stellar contract build
 
   live-testnet-verify:
     name: Verify Live Stellar Testnet Contract
