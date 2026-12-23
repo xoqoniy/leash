@@ -19,6 +19,7 @@ OrbitGuard separates those roles on-chain in a single Soroban smart contract (`c
 
 ## Live Stellar Testnet deployment (Protocol 30)
 
+- **Live Public Dashboard (GitHub Pages):** [https://xoqoniy.github.io/orbitguard/](https://xoqoniy.github.io/orbitguard/) (connects directly to Stellar Testnet Protocol 30 RPC with an interactive Soroban policy simulator and in-browser ML-DSA-44 verification)
 - **Network:** Stellar Testnet (`protocolVersion: 30`)
 - **Contract ID:** [`CC32WT7L55WGLJFHN6A3L3U5AZVPOG34L4VNNBJL6TGKGVEVLQ73M4PW`](https://stellar.expert/explorer/testnet/contract/CC32WT7L55WGLJFHN6A3L3U5AZVPOG34L4VNNBJL6TGKGVEVLQ73M4PW)
 - **Wasm Hash:** `86c08c7d9b942bbe2afce34b466f799701a95ca6c2d7d7d7b565f58c8bcf18b4` (`16,198` bytes optimized)

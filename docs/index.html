@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OrbitGuard | Quantum-Safe Agent Treasury on Stellar Protocol 30</title>
+  <style>
+    :root {
+      --bg: #080c14;
+      --card: #111827;
+      --card-2: #0d1320;
+      --border: #223047;
+      --text: #e6edf7;
+      --muted: #8b9bb4;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.08), transparent 45%), var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+    h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 14px; margin-top: 4px; max-width: 680px; }
+    .badges { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: rgba(56, 189, 248, 0.12); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .pill.ok { background: rgba(34, 197, 94, 0.12); color: var(--green); border-color: rgba(34, 197, 94, 0.35); }
+    .pill.paused { background: rgba(239, 68, 68, 0.14); color: var(--red); border-color: rgba(239, 68, 68, 0.4); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .two-col { display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; margin-bottom: 18px; }
+    @media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px;
+    }
+    .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+    .val { font-size: 24px; font-weight: 700; margin-top: 6px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; word-break: break-all; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .bar-bg { background: #1e293b; border-radius: 8px; height: 10px; overflow: hidden; margin: 10px 0 6px; }
+    .bar-fill { background: linear-gradient(90deg, #38bdf8, #22c55e); height: 100%; transition: width 0.3s ease; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 13px; }
+    .row:last-child { border-bottom: none; }
+    .controls { display: flex; flex-direction: column; gap: 12px; }
+    .input-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    input, select {
+      background: var(--card-2); border: 1px solid var(--border); color: var(--text);
+      padding: 9px 11px; border-radius: 8px; font-size: 13px; flex: 1; min-width: 110px;
+    }
+    button {
+      background: var(--accent); color: #06101c; border: none; border-radius: 8px;
+      padding: 9px 14px; font-weight: 600; font-size: 13px; cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    button:hover { opacity: 0.9; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.secondary { background: #1c273b; color: var(--text); border: 1px solid var(--border); }
+    button.danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+    .status-box {
+      margin-top: 8px; padding: 11px 12px; border-radius: 8px; font-size: 12.5px;
+      background: var(--card-2); border: 1px solid var(--border); white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      display: none;
+    }
+    .status-box.show { display: block; }
+    .status-box.err { border-color: rgba(239, 68, 68, 0.55); color: #fca5a5; }
+    .status-box.ok { border-color: rgba(34, 197, 94, 0.5); color: #86efac; }
+    .status-box.info { border-color: rgba(56, 189, 248, 0.45); color: #bae6fd; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .help { font-size: 12.5px; color: var(--muted); margin: 4px 0 8px; }
+    .top-links { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>OrbitGuard</h1>
+        <div class="sub">
+          Post-quantum ML-DSA-44 owner treasury with bounded on-chain AI agent spending policies on Stellar Protocol 30.
+          Connected live to <code>https://soroban-testnet.stellar.org</code> directly from your browser.
+        </div>
+        <div class="top-links">
+          <a href="https://github.com/xoqoniy/orbitguard" target="_blank" rel="noreferrer">GitHub Repository</a>
+          <a href="https://stellar.expert/explorer/testnet/contract/CC32WT7L55WGLJFHN6A3L3U5AZVPOG34L4VNNBJL6TGKGVEVLQ73M4PW" target="_blank" rel="noreferrer">Stellar Expert Contract</a>
+          <a href="https://github.com/xoqoniy/orbitguard/blob/main/contracts/orbitguard/src/lib.rs" target="_blank" rel="noreferrer">Soroban Contract Source (lib.rs)</a>
+        </div>
+      </div>
+      <div class="badges">
+        <span class="pill" id="protoBadge">Connecting to Testnet...</span>
+        <span class="pill ok" id="pauseBadge">Loading...</span>
+        <button class="secondary" id="refreshBtn">Refresh Live RPC</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <div class="label">Live Vault XLM Balance</div>
+        <div class="val" id="vaultBal">Loading...</div>
+        <div class="sub" id="totalSpent">Total agent spend: -</div>
+      </div>
+      <div class="card">
+        <div class="label">Remaining 24h Agent Budget</div>
+        <div class="val" id="remBudget">Loading...</div>
+        <div class="bar-bg"><div class="bar-fill" id="budgetBar" style="width:0%"></div></div>
+        <div class="sub" id="budgetMeta">-</div>
+      </div>
+      <div class="card">
+        <div class="label">Post-Quantum Owner Authority</div>
+        <div class="val" style="font-size:17px;">ML-DSA-44 (FIPS 204)</div>
+        <div class="sub mono" id="pqInfo">1,312-byte key | nonce: -</div>
+      </div>
+      <div class="card">
+        <div class="label">Live Testnet Contract</div>
+        <div class="mono" style="margin-top:8px;" id="contractLink">-</div>
+        <div class="sub" id="ledgerSeq">Latest ledger: -</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="label" style="margin-bottom:10px;">Live On-Chain Policy State</div>
+        <div class="row"><span>Agent Address</span><span class="mono" id="agentAddr">-</span></div>
+        <div class="row"><span>Approved Merchant</span><span class="mono" id="merchantAddr">-</span></div>
+        <div class="row"><span>Merchant Allowlisted</span><span id="merchantStatus">-</span></div>
+        <div class="row"><span>Per-Transaction Cap</span><span id="perTxCap">-</span></div>
+        <div class="row"><span>Rolling 24h Daily Limit</span><span id="dailyCap">-</span></div>
+        <div class="row"><span>Policy Expiration</span><span id="policyExp">-</span></div>
+        <div class="row"><span>Completed Agent Payments</span><span id="txCount">-</span></div>
+        <div class="row"><span>Native XLM SAC</span><span class="mono" id="tokenAddr">-</span></div>
+      </div>
+
+      <div class="card">
+        <div class="label" style="margin-bottom:6px;">Interactive Soroban Policy Simulator (Live RPC)</div>
+        <div class="help">
+          Runs real <code>simulateTransaction</code> calls against the live Testnet contract without needing a wallet or secret key.
+        </div>
+        <div class="controls">
+          <div>
+            <div class="input-row">
+              <input id="simAmount" type="number" step="1" min="1" value="10" placeholder="Amount XLM" />
+              <select id="simMerchant">
+                <option value="allowed">Approved Merchant (Allowlisted)</option>
+                <option value="blocked">Unlisted Merchant (Should Reject #7)</option>
+              </select>
+            </div>
+            <div class="input-row" style="margin-top:8px;">
+              <button id="simRunBtn">Simulate agent_pay</button>
+              <button class="danger" id="simOverBtn">Test Over-Cap (30 XLM -> #9)</button>
+              <button class="secondary" id="simBlockedBtn">Test Unlisted Merchant (#7)</button>
+            </div>
+            <div class="status-box" id="simStatus"></div>
+          </div>
+
+          <div style="border-top:1px solid var(--border); padding-top:12px;">
+            <div class="label" style="margin-bottom:4px;">In-Browser ML-DSA-44 (NIST FIPS 204) Sign & Verify</div>
+            <div class="help">
+              Generates a fresh ML-DSA-44 keypair in your browser, signs OrbitGuard's canonical payload with context <code>orbitguard:v1</code>, and tests tamper rejection.
+            </div>
+            <div class="input-row">
+              <button class="secondary" id="pqBenchBtn">Run Live ML-DSA-44 Sign & Tamper Test</button>
+            </div>
+            <div class="status-box" id="pqStatus"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label" style="margin-bottom:10px;">Verified Stellar Testnet Transactions (Protocol 30)</div>
+      <table>
+        <thead>
+          <tr><th>Step</th><th>Ledger</th><th>Transaction Hash (Stellar Expert)</th></tr>
+        </thead>
+        <tbody id="txBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      Account,
+      Address,
+      Contract,
+      Keypair,
+      Networks,
+      TransactionBuilder,
+      nativeToScVal,
+      rpc,
+      scValToNative,
+    } from 'https://esm.sh/@stellar/stellar-sdk@17.5.0';
+    import { ml_dsa44 } from 'https://esm.sh/@noble/post-quantum@0.8.1/ml-dsa.js';
+
+    const EXPLORER = 'https://stellar.expert/explorer/testnet';
+    const STROOPS = 10_000_000n;
+    const ERROR_MAP = {
+      1: 'AlreadyInitialized',
+      2: 'NotInitialized',
+      3: 'VaultPaused',
+      4: 'InvalidPqSignature',
+      5: 'InvalidNonce',
+      6: 'AgentNotActive',
+      7: 'MerchantNotAllowed',
+      8: 'PolicyExpired',
+      9: 'ExceedsPerTxLimit',
+      10: 'ExceedsDailyLimit',
+      11: 'InvalidAmount',
+      12: 'InvalidPolicy',
+    };
+
+    let dep = null;
+    let server = null;
+    let currentNonce = 0n;
+
+    function formatXlm(stroops) {
+      const bi = BigInt(stroops ?? 0);
+      const whole = bi / STROOPS;
+      const frac = (bi < 0n ? -bi : bi) % STROOPS;
+      return `${whole}.${frac.toString().padStart(7, '0').replace(/0+$/, '') || '0'}`;
+    }
+
+    function setBox(id, text, kind = 'info') {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = `status-box show ${kind}`;
+    }
+
+    async function readContract(contractId, method, args = []) {
+      const dummy = Keypair.random();
+      const source = new Account(dummy.publicKey(), '0');
+      const contract = new Contract(contractId);
+      const tx = new TransactionBuilder(source, {
+        fee: '100',
+        networkPassphrase: Networks.TESTNET,
+      })
+        .addOperation(contract.call(method, ...args))
+        .setTimeout(30)
+        .build();
+
+      const sim = await server.simulateTransaction(tx);
+      if (rpc.Api.isSimulationError(sim)) {
+        throw new Error(sim.error);
+      }
+      if (!sim.result || !sim.result.retval) return null;
+      return scValToNative(sim.result.retval);
+    }
+
+    async function loadLiveState() {
+      const btn = document.getElementById('refreshBtn');
+      btn.disabled = true;
+      try {
+        if (!dep) {
+          const r = await fetch('./deployment.json');
+          dep = await r.json();
+          server = new rpc.Server(dep.rpcUrl);
+        }
+
+        const [latest, nonce, paused, balance, totalSpent, txCount, merchantAllowed, policy, remDaily] =
+          await Promise.all([
+            server.getLatestLedger(),
+            readContract(dep.contractId, 'get_nonce'),
+            readContract(dep.contractId, 'is_paused'),
+            readContract(dep.contractId, 'vault_balance'),
+            readContract(dep.contractId, 'total_spent'),
+            readContract(dep.contractId, 'tx_count'),
+            readContract(dep.contractId, 'is_merchant_allowed', [new Address(dep.merchantPublic).toScVal()]),
+            readContract(dep.contractId, 'get_agent_policy', [new Address(dep.agentPublic).toScVal()]),
+            readContract(dep.contractId, 'remaining_daily_budget', [new Address(dep.agentPublic).toScVal()]),
+          ]);
+
+        currentNonce = BigInt(nonce ?? 0);
+        document.getElementById('protoBadge').textContent = `Protocol ${latest.protocolVersion} Testnet (Live)`;
+        const pb = document.getElementById('pauseBadge');
+        pb.textContent = paused ? 'PAUSED (FROZEN)' : 'ACTIVE';
+        pb.className = 'pill ' + (paused ? 'paused' : 'ok');
+
+        document.getElementById('vaultBal').textContent = `${formatXlm(balance)} XLM`;
+        document.getElementById('totalSpent').textContent = `Total agent spend: ${formatXlm(totalSpent)} XLM`;
+        document.getElementById('pqInfo').textContent = `sha256:${dep.pqFingerprint}... | nonce: ${currentNonce}`;
+        document.getElementById('ledgerSeq').textContent = `Latest ledger: #${latest.sequence}`;
+        document.getElementById('contractLink').innerHTML =
+          `<a href="${EXPLORER}/contract/${dep.contractId}" target="_blank" rel="noreferrer">${dep.contractId}</a>`;
+
+        document.getElementById('agentAddr').textContent = dep.agentPublic;
+        document.getElementById('merchantAddr').textContent = dep.merchantPublic;
+        document.getElementById('merchantStatus').textContent = merchantAllowed ? 'Allowed (On-Chain)' : 'Blocked';
+        document.getElementById('txCount').textContent = String(txCount ?? 0);
+        document.getElementById('tokenAddr').textContent = dep.tokenContractId;
+
+        if (policy) {
+          const maxTx = formatXlm(policy.max_per_tx);
+          const dailyLim = formatXlm(policy.daily_limit);
+          const rem = formatXlm(remDaily);
+          const spentWin = formatXlm(policy.spent_in_window);
+          document.getElementById('remBudget').textContent = `${rem} XLM`;
+          document.getElementById('perTxCap').textContent = `${maxTx} XLM`;
+          document.getElementById('dailyCap').textContent = `${dailyLim} XLM`;
+          document.getElementById('policyExp').textContent = new Date(Number(policy.expires_at) * 1000).toISOString().slice(0, 10);
+          const pct = Math.min(100, Math.round((Number(spentWin) / (Number(dailyLim) || 1)) * 100));
+          document.getElementById('budgetBar').style.width = `${pct}%`;
+          document.getElementById('budgetMeta').textContent = `Spent ${spentWin} / ${dailyLim} XLM in current 24h window (${pct}%)`;
+        }
+
+        const tbody = document.getElementById('txBody');
+        tbody.innerHTML = (dep.transactions || []).map((t) => `
+          <tr>
+            <td>${t.label}</td>
+            <td class="mono">#${t.ledger || '-'}</td>
+            <td class="mono"><a href="${EXPLORER}/tx/${t.hash}" target="_blank" rel="noreferrer">${t.hash}</a></td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        document.getElementById('protoBadge').textContent = 'RPC Error';
+        setBox('simStatus', `Failed to read live Testnet RPC: ${err.message}`, 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function simulateAgentPay(amountXlm, useBlockedMerchant = false) {
+      if (!dep || !server) return;
+      const merchant = useBlockedMerchant ? Keypair.random().publicKey() : dep.merchantPublic;
+      const stroops = BigInt(Math.round(amountXlm * 1e7));
+      setBox('simStatus', `Simulating agent_pay(${amountXlm} XLM) on live Stellar Testnet RPC...`, 'info');
+      try {
+        const source = new Account(dep.agentPublic, '0');
+        const contract = new Contract(dep.contractId);
+        const tx = new TransactionBuilder(source, {
+          fee: '100000',
+          networkPassphrase: Networks.TESTNET,
+        })
+          .addOperation(
+            contract.call(
+              'agent_pay',
+              new Address(dep.agentPublic).toScVal(),
+              new Address(merchant).toScVal(),
+              nativeToScVal(stroops, { type: 'i128' }),
+              nativeToScVal('browser_sim', { type: 'symbol' })
+            )
+          )
+          .setTimeout(30)
+          .build();
+
+        const sim = await server.simulateTransaction(tx);
+        if (rpc.Api.isSimulationError(sim)) {
+          const match = /Error\(Contract,\s*#(\d+)\)/.exec(sim.error || '');
+          const code = match ? Number(match[1]) : null;
+          const name = code && ERROR_MAP[code] ? ERROR_MAP[code] : 'ContractError';
+          setBox(
+            'simStatus',
+            `BLOCKED ON-CHAIN BY ORBITGUARD\n` +
+            `Amount:   ${amountXlm} XLM\n` +
+            `Merchant: ${useBlockedMerchant ? 'Unlisted (' + merchant.slice(0, 12) + '...)' : 'Allowlisted'}\n` +
+            `Error:    ${code ? `Error(Contract, #${code}) -> ${name}` : sim.error}`,
+            'err'
+          );
+        } else {
+          const minFee = sim.minResourceFee || '-';
+          const ret = sim.result && sim.result.retval ? scValToNative(sim.result.retval) : null;
+          setBox(
+            'simStatus',
+            `ALLOWED BY ON-CHAIN POLICY (Soroban VM Simulation Passed)\n` +
+            `Amount:           ${amountXlm} XLM (within 25 XLM/tx and 24h budget)\n` +
+            `Merchant:         Allowlisted (${merchant.slice(0, 12)}...)\n` +
+            `New Remaining:    ${ret !== null ? formatXlm(ret) + ' XLM' : 'ok'}\n` +
+            `Min Resource Fee: ${minFee} stroops`,
+            'ok'
+          );
+        }
+      } catch (err) {
+        setBox('simStatus', `RPC simulation error: ${err.message}`, 'err');
+      }
+    }
+
+    function runMlDsaPlayground() {
+      try {
+        const t0 = performance.now();
+        const seed = crypto.getRandomValues(new Uint8Array(32));
+        const { publicKey, secretKey } = ml_dsa44.keygen(seed);
+        const context = new TextEncoder().encode('orbitguard:v1');
+        const payloadStr = `ORBITGUARD:v1:${dep ? dep.contractId : 'TEST'}:SET_PAUSED:nonce=${currentNonce}`;
+        const msg = new TextEncoder().encode(payloadStr);
+        const sig = ml_dsa44.sign(msg, secretKey, { context });
+        const validOk = ml_dsa44.verify(sig, msg, publicKey, { context });
+
+        const tampered = new Uint8Array(msg);
+        tampered[tampered.length - 1] ^= 0xff;
+        const tamperOk = ml_dsa44.verify(sig, tampered, publicKey, { context });
+        const ms = (performance.now() - t0).toFixed(1);
+
+        setBox(
+          'pqStatus',
+          `ML-DSA-44 (NIST FIPS 204) Browser Verification Complete in ${ms} ms\n` +
+          `Context:         orbitguard:v1\n` +
+          `Public Key Size: ${publicKey.length} bytes\n` +
+          `Signature Size:  ${sig.length} bytes\n` +
+          `Valid Payload:   ${validOk ? 'PASS (verified)' : 'FAIL'}\n` +
+          `1-Bit Tampered:  ${tamperOk ? 'FAIL' : 'REJECTED (tamper detected)'}`,
+          validOk && !tamperOk ? 'ok' : 'err'
+        );
+      } catch (err) {
+        setBox('pqStatus', `ML-DSA-44 test error: ${err.message}`, 'err');
+      }
+    }
+
+    document.getElementById('refreshBtn').addEventListener('click', loadLiveState);
+    document.getElementById('simRunBtn').addEventListener('click', () => {
+      const amt = Number(document.getElementById('simAmount').value) || 10;
+      const blocked = document.getElementById('simMerchant').value === 'blocked';
+      simulateAgentPay(amt, blocked);
+    });
+    document.getElementById('simOverBtn').addEventListener('click', () => simulateAgentPay(30, false));
+    document.getElementById('simBlockedBtn').addEventListener('click', () => simulateAgentPay(5, true));
+    document.getElementById('pqBenchBtn').addEventListener('click', runMlDsaPlayground);
+
+    loadLiveState();
+  </script>
+</body>
+</html>

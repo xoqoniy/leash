@@ -1,0 +1,65 @@
+{
+  "network": "testnet",
+  "protocolVersion": 30,
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "contractId": "CC32WT7L55WGLJFHN6A3L3U5AZVPOG34L4VNNBJL6TGKGVEVLQ73M4PW",
+  "tokenContractId": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "tokenSymbol": "XLM",
+  "deployerPublic": "GBQVPFYOGZ4K2HDPYBVODAUNOK6QIJJPSZWEZQKM3MEBVDVOSUJF6W4N",
+  "agentPublic": "GBLPSLURTUSHIFJFOYZDCEXDLLOVKECK7OJNH4GTNJMOV3EUPHSTNC72",
+  "merchantPublic": "GBQXDO6YEL7KXMOMHYGQHVVHH33BTNUZSEZ7ZVYMHKNGQLEF3HKVAMXJ",
+  "pqAlgorithm": "ML-DSA-44 (NIST FIPS 204)",
+  "pqFingerprint": "e8ce3d0662f6b1ec",
+  "wasmHash": "86c08c7d9b942bbe2afce34b466f799701a95ca6c2d7d7d7b565f58c8bcf18b4",
+  "deployedAt": "2026-12-23T04:12:14.164Z",
+  "transactions": [
+    {
+      "step": "deploy",
+      "label": "Deploy OrbitGuard Wasm (16,198 bytes) & contract instance",
+      "hash": "2a95201aa2ebf1730dd032edeb439597eecc21d53e10373f80a11da144c79e5b",
+      "ledger": 6395088
+    },
+    {
+      "step": "init",
+      "label": "Initialize vault with ML-DSA-44 public key",
+      "hash": "b426c3b050617e79387e8961a7744833f2ba671b578bc6c66bccd51be47922e4",
+      "ledger": 6395089
+    },
+    {
+      "step": "fund_vault",
+      "label": "Fund vault with 500 XLM",
+      "hash": "c63d6106c73377e9502c247747d348d6d57e33635899c92fdea988598e718d19",
+      "ledger": 6395090
+    },
+    {
+      "step": "set_merchant",
+      "label": "Allowlist merchant (ML-DSA-44 verified on-chain)",
+      "hash": "9728eb9ce67cbedc9dee92340b79772da9863570a9a096b19394612349d73e65",
+      "ledger": 6395091
+    },
+    {
+      "step": "set_agent_policy",
+      "label": "Set agent policy: 25 XLM/tx, 60 XLM/24h (ML-DSA-44 verified)",
+      "hash": "bb642347cb57d7d85943bb9b6cf2b658856d2b24fc31b60539915bd98f9191e5",
+      "ledger": 6395092
+    },
+    {
+      "step": "agent_pay",
+      "label": "Agent pays 15 XLM to merchant (memo: compute_gpu)",
+      "hash": "573b115902a53976885cc2aabb72a1e50fc9d323e8bee2175ae6891e6aef66ba",
+      "ledger": 6395093
+    },
+    {
+      "step": "set_paused_true",
+      "label": "Emergency freeze vault (ML-DSA-44 verified)",
+      "hash": "a486c3501d5e7f513f9e40c30a4a240f4bde735205734d316cbc7fd8aa53d51b",
+      "ledger": 6395094
+    },
+    {
+      "step": "set_paused_false",
+      "label": "Unfreeze vault (ML-DSA-44 verified)",
+      "hash": "51a6b66361d91f0440b9b63879e10c013dfae43591c40e438e9a45406eeaca8b",
+      "ledger": 6395095
+    }
+  ]
+}
