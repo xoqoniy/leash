@@ -1,0 +1,17 @@
+{
+  "name": "orbitguard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Protocol 30 quantum-safe ML-DSA-44 agent treasury and spending-policy vault on Stellar",
+  "scripts": {
+    "dev": "node app/server.mjs",
+    "start": "node app/server.mjs",
+    "deploy:testnet": "node scripts/deploy-testnet.mjs",
+    "verify:testnet": "node scripts/verify-testnet.mjs"
+  },
+  "dependencies": {
+    "@noble/post-quantum": "^0.8.1",
+    "@stellar/stellar-sdk": "^17.5.0"
+  }
+}
