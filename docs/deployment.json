@@ -60,6 +60,18 @@
       "label": "Unfreeze vault (ML-DSA-44 verified)",
       "hash": "51a6b66361d91f0440b9b63879e10c013dfae43591c40e438e9a45406eeaca8b",
       "ledger": 6395095
+    },
+    {
+      "step": "live_deposit",
+      "label": "Deposit of 10 XLM from the live page (browser test)",
+      "hash": "380ff802c5e670f74d238f7f049c1d823bbcf209456737c8e8c3a03e3edae61f",
+      "ledger": 6395600
+    },
+    {
+      "step": "live_deposit",
+      "label": "Deposit of 10 XLM from the live page (browser test)",
+      "hash": "347bcd685c4fe828aa6c6fe2beb02141b883dff9514379f72a90030c966221c8",
+      "ledger": 6395942
     }
   ]
 }
