@@ -217,3 +217,115 @@ fn pq_owner_can_withdraw_and_rotate_key() {
     f.client.set_paused(&true, &new_pause_sig);
     assert!(f.client.get_config().paused);
 }
+
+#[test]
+fn rejects_double_init() {
+    let f = setup();
+    let (_, other_pk) = generate_pq_keypair(&f.env, 42);
+    let token_id = f.client.get_config().token;
+    let err = f.client.try_init(&token_id, &other_pk);
+    assert_eq!(err, Err(Ok(OrbitError::AlreadyInitialized)));
+}
+
+#[test]
+fn rejects_zero_and_negative_amounts() {
+    let f = setup();
+
+    let m_msg = f.client.preview_merchant_message(&0, &f.merchant, &true);
+    let m_sig = sign_ml_dsa(&f.env, &f.signing_key, &m_msg);
+    f.client.set_merchant(&f.merchant, &true, &m_sig);
+
+    let expires = f.env.ledger().timestamp() + 1_000;
+    let p_msg = f
+        .client
+        .preview_policy_message(&1, &f.agent, &true, &50, &200, &expires);
+    let p_sig = sign_ml_dsa(&f.env, &f.signing_key, &p_msg);
+    f.client
+        .set_agent_policy(&f.agent, &true, &50, &200, &expires, &p_sig);
+
+    let zero_pay = f
+        .client
+        .try_agent_pay(&f.agent, &f.merchant, &0, &Symbol::new(&f.env, "zero"));
+    assert_eq!(zero_pay, Err(Ok(OrbitError::InvalidAmount)));
+
+    let neg_pay = f
+        .client
+        .try_agent_pay(&f.agent, &f.merchant, &-5, &Symbol::new(&f.env, "neg"));
+    assert_eq!(neg_pay, Err(Ok(OrbitError::InvalidAmount)));
+
+    let w_msg = f.client.preview_withdraw_message(&2, &f.merchant, &0);
+    let w_sig = sign_ml_dsa(&f.env, &f.signing_key, &w_msg);
+    let zero_withdraw = f.client.try_owner_withdraw(&f.merchant, &0, &w_sig);
+    assert_eq!(zero_withdraw, Err(Ok(OrbitError::InvalidAmount)));
+}
+
+#[test]
+fn rejects_invalid_policy_limits() {
+    let f = setup();
+    let expires = f.env.ledger().timestamp() + 1_000;
+
+    // max_per_tx (300) > daily_limit (200) must be rejected.
+    let bad_msg = f
+        .client
+        .preview_policy_message(&0, &f.agent, &true, &300, &200, &expires);
+    let bad_sig = sign_ml_dsa(&f.env, &f.signing_key, &bad_msg);
+    let err = f
+        .client
+        .try_set_agent_policy(&f.agent, &true, &300, &200, &expires, &bad_sig);
+    assert_eq!(err, Err(Ok(OrbitError::InvalidLimit)));
+    assert_eq!(f.client.get_nonce(), 0);
+}
+
+#[test]
+fn rejects_deactivated_agent_and_revoked_merchant() {
+    let f = setup();
+
+    let m_msg = f.client.preview_merchant_message(&0, &f.merchant, &true);
+    let m_sig = sign_ml_dsa(&f.env, &f.signing_key, &m_msg);
+    f.client.set_merchant(&f.merchant, &true, &m_sig);
+
+    let expires = f.env.ledger().timestamp() + 1_000;
+    let p_msg = f
+        .client
+        .preview_policy_message(&1, &f.agent, &false, &50, &200, &expires);
+    let p_sig = sign_ml_dsa(&f.env, &f.signing_key, &p_msg);
+    f.client
+        .set_agent_policy(&f.agent, &false, &50, &200, &expires, &p_sig);
+
+    let inactive_err = f
+        .client
+        .try_agent_pay(&f.agent, &f.merchant, &10, &Symbol::new(&f.env, "off"));
+    assert_eq!(inactive_err, Err(Ok(OrbitError::AgentNotAuthorized)));
+
+    // Re-activate agent, then revoke merchant.
+    let p2_msg = f
+        .client
+        .preview_policy_message(&2, &f.agent, &true, &50, &200, &expires);
+    let p2_sig = sign_ml_dsa(&f.env, &f.signing_key, &p2_msg);
+    f.client
+        .set_agent_policy(&f.agent, &true, &50, &200, &expires, &p2_sig);
+
+    let rev_msg = f.client.preview_merchant_message(&3, &f.merchant, &false);
+    let rev_sig = sign_ml_dsa(&f.env, &f.signing_key, &rev_msg);
+    f.client.set_merchant(&f.merchant, &false, &rev_sig);
+
+    let revoked_err = f
+        .client
+        .try_agent_pay(&f.agent, &f.merchant, &10, &Symbol::new(&f.env, "rev"));
+    assert_eq!(revoked_err, Err(Ok(OrbitError::MerchantNotAllowed)));
+}
+
+#[test]
+#[should_panic]
+fn old_pq_key_rejected_after_rotation() {
+    let f = setup();
+    let (_new_sk, new_pk) = generate_pq_keypair(&f.env, 88);
+    let rot_msg = f.client.preview_rotate_message(&0, &new_pk);
+    let rot_sig = sign_ml_dsa(&f.env, &f.signing_key, &rot_msg);
+    f.client.rotate_pq_key(&new_pk, &rot_sig);
+
+    // Signing with the old ML-DSA-44 key after rotation must fail verification.
+    let pause_msg = f.client.preview_pause_message(&1, &true);
+    let stale_sig = sign_ml_dsa(&f.env, &f.signing_key, &pause_msg);
+    f.client.set_paused(&true, &stale_sig);
+}

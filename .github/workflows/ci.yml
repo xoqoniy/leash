@@ -1,0 +1,33 @@
+name: OrbitGuard CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  rust-contract-tests:
+    name: Soroban Rust Unit Tests & Wasm Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+      - name: Run Soroban unit tests (ML-DSA-44)
+        run: cargo test --locked
+      - name: Check Wasm release build
+        run: cargo build --target wasm32v1-none --release --locked
+
+  live-testnet-verify:
+    name: Verify Live Stellar Testnet Contract
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run verify:testnet
