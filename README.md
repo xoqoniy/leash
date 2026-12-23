@@ -5,6 +5,7 @@
 Quantum-safe treasury and bounded AI agent spending vault built for Stellar Protocol 30 ("Bell").
 
 - **Live Public App (GitHub Pages):** https://xoqoniy.github.io/orbitguard/
+- **Demo Video (2 min live Testnet walkthrough):** https://youtu.be/GlIr2c4is5E
 - **Live Testnet Contract (Stellar Expert):** https://stellar.expert/explorer/testnet/contract/CC32WT7L55WGLJFHN6A3L3U5AZVPOG34L4VNNBJL6TGKGVEVLQ73M4PW
 
 ## Architecture
