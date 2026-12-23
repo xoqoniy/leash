@@ -269,27 +269,25 @@
           server = new rpc.Server(dep.rpcUrl);
         }
 
-        const [latest, nonce, paused, balance, totalSpent, txCount, merchantAllowed, policy, remDaily] =
+        const [latest, config, balance, policy, remDaily, merchantAllowed] =
           await Promise.all([
             server.getLatestLedger(),
-            readContract(dep.contractId, 'get_nonce'),
-            readContract(dep.contractId, 'is_paused'),
-            readContract(dep.contractId, 'vault_balance'),
-            readContract(dep.contractId, 'total_spent'),
-            readContract(dep.contractId, 'tx_count'),
+            readContract(dep.contractId, 'get_config'),
+            readContract(dep.contractId, 'get_balance'),
+            readContract(dep.contractId, 'get_policy', [new Address(dep.agentPublic).toScVal()]),
+            readContract(dep.contractId, 'get_remaining_daily_budget', [new Address(dep.agentPublic).toScVal()]),
             readContract(dep.contractId, 'is_merchant_allowed', [new Address(dep.merchantPublic).toScVal()]),
-            readContract(dep.contractId, 'get_agent_policy', [new Address(dep.agentPublic).toScVal()]),
-            readContract(dep.contractId, 'remaining_daily_budget', [new Address(dep.agentPublic).toScVal()]),
           ]);
 
-        currentNonce = BigInt(nonce ?? 0);
+        currentNonce = BigInt(config?.nonce ?? 0);
+        const paused = Boolean(config?.paused);
         document.getElementById('protoBadge').textContent = `Protocol ${latest.protocolVersion} Testnet (Live)`;
         const pb = document.getElementById('pauseBadge');
         pb.textContent = paused ? 'PAUSED (FROZEN)' : 'ACTIVE';
         pb.className = 'pill ' + (paused ? 'paused' : 'ok');
 
         document.getElementById('vaultBal').textContent = `${formatXlm(balance)} XLM`;
-        document.getElementById('totalSpent').textContent = `Total agent spend: ${formatXlm(totalSpent)} XLM`;
+        document.getElementById('totalSpent').textContent = `Total agent spend: ${formatXlm(config?.total_spent ?? 0)} XLM`;
         document.getElementById('pqInfo').textContent = `sha256:${dep.pqFingerprint}... | nonce: ${currentNonce}`;
         document.getElementById('ledgerSeq').textContent = `Latest ledger: #${latest.sequence}`;
         document.getElementById('contractLink').innerHTML =
@@ -298,8 +296,8 @@
         document.getElementById('agentAddr').textContent = dep.agentPublic;
         document.getElementById('merchantAddr').textContent = dep.merchantPublic;
         document.getElementById('merchantStatus').textContent = merchantAllowed ? 'Allowed (On-Chain)' : 'Blocked';
-        document.getElementById('txCount').textContent = String(txCount ?? 0);
-        document.getElementById('tokenAddr').textContent = dep.tokenContractId;
+        document.getElementById('txCount').textContent = String(config?.tx_count ?? 0);
+        document.getElementById('tokenAddr').textContent = String(config?.token || dep.tokenContractId);
 
         if (policy) {
           const maxTx = formatXlm(policy.max_per_tx);
