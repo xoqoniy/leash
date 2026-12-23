@@ -1,10 +1,10 @@
 # Leash
 
-[![Leash CI](https://github.com/xoqoniy/orbitguard/actions/workflows/ci.yml/badge.svg)](https://github.com/xoqoniy/orbitguard/actions/workflows/ci.yml)
+[![Leash CI](https://github.com/xoqoniy/leash/actions/workflows/ci.yml/badge.svg)](https://github.com/xoqoniy/leash/actions/workflows/ci.yml)
 
 Give your AI agent a spending leash, not your treasury key. A post-quantum treasury and bounded AI agent spending vault built for Stellar Protocol 30 ("Bell").
 
-- **Live Public App (GitHub Pages):** https://xoqoniy.github.io/orbitguard/
+- **Live Public App (GitHub Pages):** https://xoqoniy.github.io/leash/
 - **Demo Video (2 min live Testnet walkthrough):** https://youtu.be/GlIr2c4is5E
 - **Live Testnet Contract (Stellar Expert):** https://stellar.expert/explorer/testnet/contract/CC32WT7L55WGLJFHN6A3L3U5AZVPOG34L4VNNBJL6TGKGVEVLQ73M4PW
 
@@ -43,7 +43,7 @@ Leash separates long-term ownership from day-to-day agent execution inside one S
 
 ## Live Stellar Testnet deployment (Protocol 30)
 
-- **Live Public Dashboard:** [https://xoqoniy.github.io/orbitguard/](https://xoqoniy.github.io/orbitguard/)
+- **Live Public Dashboard:** [https://xoqoniy.github.io/leash/](https://xoqoniy.github.io/leash/)
 - **Network:** Stellar Testnet (`protocolVersion: 30`)
 - **Contract ID:** [`CC32WT7L55WGLJFHN6A3L3U5AZVPOG34L4VNNBJL6TGKGVEVLQ73M4PW`](https://stellar.expert/explorer/testnet/contract/CC32WT7L55WGLJFHN6A3L3U5AZVPOG34L4VNNBJL6TGKGVEVLQ73M4PW)
 - **Wasm Hash:** `86c08c7d9b942bbe2afce34b466f799701a95ca6c2d7d7d7b565f58c8bcf18b4` (`16,198` bytes optimized)
@@ -69,7 +69,7 @@ Requires Node.js 22+ (for the dashboard and verification scripts) and optionally
 
 ### 1. Try the live hosted app (zero setup)
 
-Open [https://xoqoniy.github.io/orbitguard/](https://xoqoniy.github.io/orbitguard/).
+Open [https://xoqoniy.github.io/leash/](https://xoqoniy.github.io/leash/).
 
 ### 2. Start the local Testnet dashboard (one command)
 

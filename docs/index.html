@@ -3,32 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Leash: Give your AI agent a spending leash, not your treasury key</title>
+  <title>Leash: Put your AI agent on a spending leash, not your treasury key</title>
   <meta name="description" content="A Stellar Protocol 30 Soroban vault where the owner signs with ML-DSA-44 and the AI agent spends inside a capped, revocable on-chain allowance." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%230f172a'/%3E%3Cellipse cx='18' cy='18' rx='11' ry='6.5' transform='rotate(-28 18 18)' fill='none' stroke='%23ffffff' stroke-width='2.1'/%3E%3Crect x='14' y='14' width='8' height='8' rx='2' fill='%23d97706'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%231c1714'/%3E%3Cpath d='M8 23c4.5 2.5 11.5 1.5 20-8' fill='none' stroke='%23a35529' stroke-width='3.6' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='21' r='4.2' fill='none' stroke='%23d49b38' stroke-width='2.2'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f6f8fb;
-      --surface: #ffffff;
-      --surface-2: #eef2f6;
-      --ink: #0f172a;
-      --ink-2: #475569;
-      --muted: #64748b;
-      --border: rgba(15, 23, 42, 0.08);
-      --border-strong: rgba(15, 23, 42, 0.16);
-      --accent: #1d4ed8;
-      --accent-hover: #1e40af;
-      --accent-soft: rgba(29, 78, 216, 0.09);
-      --amber: #d97706;
-      --ok: #15803d;
-      --ok-bg: #ecfdf3;
-      --ok-border: rgba(21, 128, 61, 0.24);
-      --bad: #b91c1c;
-      --bad-bg: #fef2f2;
-      --bad-border: rgba(185, 28, 28, 0.24);
+      --bg: #f5efe6;
+      --surface: #fdfbf7;
+      --surface-2: #ede4d7;
+      --ink: #1c1714;
+      --ink-2: #4e443c;
+      --muted: #786c61;
+      --border: rgba(28, 23, 20, 0.10);
+      --border-strong: rgba(28, 23, 20, 0.20);
+      --leather: #7c3f1d;
+      --leather-hover: #623015;
+      --leather-soft: rgba(124, 63, 29, 0.10);
+      --brass: #b87922;
+      --ok: #166534;
+      --ok-bg: #eef9f2;
+      --ok-border: rgba(22, 101, 52, 0.26);
+      --bad: #991b1b;
+      --bad-bg: #fdf2f2;
+      --bad-border: rgba(153, 27, 27, 0.26);
       --sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -45,7 +45,7 @@
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
     }
-    a { color: var(--accent); text-decoration: none; transition: color 150ms var(--ease); }
+    a { color: var(--leather); text-decoration: none; transition: color 150ms var(--ease); }
     a:hover { text-decoration: underline; }
     code, .mono { font-family: var(--mono); font-size: 0.88em; }
     p code, li code, td code { background: var(--surface-2); padding: 2px 6px; border-radius: 5px; color: var(--ink); }
@@ -55,16 +55,17 @@
 
     #scrollBar {
       position: fixed; top: 0; left: 0; height: 3px; width: 0%;
-      background: var(--accent); z-index: 90; transition: width 80ms linear;
+      background: var(--leather); z-index: 90; transition: width 80ms linear;
     }
 
-    /* Full-Bleed Edge-to-Edge 3D Hero Stage */
+    /* Full-Page Editorial 3D Hero matching the Sketch Composition */
     .hero-stage {
       position: relative;
       width: 100%;
-      min-height: 740px;
+      min-height: 100vh;
+      max-height: 900px;
       overflow: hidden;
-      background: #e9edf2;
+      background: #efe8dd;
       border-bottom: 1px solid var(--border);
       display: flex;
       flex-direction: column;
@@ -81,172 +82,205 @@
       width: 106%;
       height: 106%;
       object-fit: cover;
-      object-position: 76% 48%;
+      object-position: 50% 48%;
       transform: translate3d(-3%, -3%, 0) scale(1.02);
       transition: transform 280ms var(--ease);
       will-change: transform;
     }
+    /* Gentle warm studio readability wash in top-right where headline sits */
     .hero-scrim {
       position: absolute;
       inset: 0;
-      background: linear-gradient(92deg, rgba(244, 246, 250, 0.94) 0%, rgba(244, 246, 250, 0.78) 44%, rgba(244, 246, 250, 0.0) 68%);
+      background:
+        radial-gradient(ellipse at 72% 24%, rgba(245, 239, 230, 0.72) 0%, rgba(245, 239, 230, 0.0) 56%),
+        linear-gradient(180deg, rgba(245, 239, 230, 0.45) 0%, rgba(245, 239, 230, 0.0) 22%, rgba(245, 239, 230, 0.0) 76%, rgba(245, 239, 230, 0.65) 100%);
     }
 
-    /* Subtle 3D Lattice Core Pulse Ring over the brushed-titanium cube */
-    .lattice-pulse {
+    /* Subtle brass collar pulse on the robot's clasp */
+    .clasp-pulse {
       position: absolute;
-      right: 22.5%;
-      top: 47%;
-      width: 32px;
-      height: 32px;
+      left: 39.2%;
+      top: 43.2%;
+      width: 24px;
+      height: 24px;
       pointer-events: none;
     }
-    .lattice-ring {
+    .clasp-ring {
       position: absolute;
       inset: 0;
       border-radius: 50%;
-      border: 1.5px solid rgba(217, 119, 6, 0.55);
-      animation: latticeWave 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      border: 1.5px solid rgba(184, 121, 34, 0.65);
+      animation: claspWave 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
     }
-    .lattice-ring:nth-child(2) {
-      animation-delay: 1.6s;
-      border-color: rgba(29, 78, 216, 0.40);
+    @keyframes claspWave {
+      0% { transform: scale(0.75); opacity: 0.8; }
+      75% { transform: scale(3.5); opacity: 0; }
+      100% { transform: scale(3.5); opacity: 0; }
     }
-    @keyframes latticeWave {
-      0% { transform: scale(0.8); opacity: 0.75; }
-      75% { transform: scale(4.2); opacity: 0; }
-      100% { transform: scale(4.2); opacity: 0; }
-    }
-    @media (max-width: 900px) { .lattice-pulse { display: none; } }
+    @media (max-width: 960px) { .clasp-pulse { display: none; } }
 
-    .hero-nav-bar {
-      position: relative;
-      z-index: 6;
-      width: 100%;
-    }
+    .hero-nav-bar { position: relative; z-index: 8; width: 100%; }
     .hero-nav {
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      padding-top: 26px;
-      padding-bottom: 24px;
-      gap: 38px;
+      display: flex; align-items: center; justify-content: flex-start;
+      padding-top: 24px; padding-bottom: 18px; gap: 36px;
     }
     .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 11px;
-      font-size: 21px;
-      font-weight: 700;
-      color: var(--ink);
-      letter-spacing: -0.03em;
+      display: inline-flex; align-items: center; gap: 11px;
+      font-size: 22px; font-weight: 800; color: var(--ink); letter-spacing: -0.03em;
     }
     .brand:hover { text-decoration: none; }
-    .nav-links { display: flex; gap: 26px; font-size: 14.5px; font-weight: 500; }
+    .nav-links { display: flex; gap: 26px; font-size: 14.5px; font-weight: 600; }
     .nav-links a { color: var(--ink-2); }
     .nav-links a:hover { color: var(--ink); text-decoration: none; }
-    .nav-right {
-      margin-left: auto;
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .nav-right { margin-left: auto; display: inline-flex; align-items: center; gap: 12px; }
     .net-status {
-      font-family: var(--mono);
-      font-size: 12.5px;
-      color: var(--ink-2);
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 14px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid var(--border);
+      font-family: var(--mono); font-size: 12.5px; color: var(--ink-2);
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 14px; border-radius: 999px;
+      background: rgba(253, 251, 247, 0.86); border: 1px solid var(--border);
       backdrop-filter: blur(8px);
     }
     .net-dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
     .net-dot.live { background: var(--ok); }
     .net-dot.err { background: var(--bad); }
     .nav-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 18px;
-      border-radius: 999px;
-      background: #0f172a;
-      color: #ffffff;
-      font-size: 13.5px;
-      font-weight: 600;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 18px; border-radius: 999px;
+      background: var(--ink); color: #fdfbf7; font-size: 13.5px; font-weight: 600;
       transition: transform 160ms var(--ease), background 160ms var(--ease);
     }
-    .nav-pill:hover { transform: translateY(-1px); background: #1e293b; text-decoration: none; }
+    .nav-pill:hover { transform: translateY(-1px); background: var(--leather); text-decoration: none; }
     @media (max-width: 900px) { .nav-links { display: none; } }
 
-    .hero-body {
+    /* Sketch-aligned Hero Overlay Grid:
+       - Top-Right: Bold Editorial Headline & Copy right above the leather leash strap
+       - Bottom-Left (directly under the robot's two feet): The two tactile action buttons
+       - Bottom-Right (under the leather strap curve): Live Frosted Testnet Telemetry Card */
+    .hero-canvas {
       position: relative;
       z-index: 6;
-      width: 100%;
-      padding: 24px 0 36px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-bottom: 30px;
     }
-    .hero-content { max-width: 620px; }
+    .hero-headline-row {
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 0;
+    }
+    .hero-copy {
+      width: 55%;
+      max-width: 620px;
+      padding-left: 16px;
+    }
+    @media (max-width: 960px) {
+      .hero-copy { width: 100%; max-width: none; padding-left: 0; background: rgba(245, 239, 230, 0.85); padding: 20px; border-radius: 16px; }
+    }
     .hero-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-family: var(--mono);
-      font-size: 12.5px;
-      color: var(--ink-2);
-      margin: 0 0 20px;
-      flex-wrap: wrap;
+      display: inline-flex; align-items: center; gap: 10px;
+      font-family: var(--mono); font-size: 12px; color: var(--ink-2);
+      margin: 0 0 12px; flex-wrap: wrap;
     }
     .hero-kicker-badge {
-      padding: 4px 10px;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.9);
-      border: 1px solid var(--border);
-      color: var(--accent);
-      font-weight: 500;
+      padding: 4px 10px; border-radius: 6px;
+      background: rgba(253, 251, 247, 0.92); border: 1px solid rgba(124, 63, 29, 0.25);
+      color: var(--leather); font-weight: 600;
     }
     .hero-kicker a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
     h1 {
-      font-weight: 400;
-      font-size: 56px;
-      line-height: 1.05;
-      letter-spacing: -0.035em;
-      margin: 0 0 22px;
+      font-weight: 800;
+      font-size: 48px;
+      line-height: 1.03;
+      letter-spacing: -0.04em;
+      margin: 0 0 12px;
       color: var(--ink);
     }
-    h1 .soft { color: #64748b; }
-    @media (max-width: 640px) { h1 { font-size: 38px; } }
+    h1 .leather-accent { color: var(--leather); }
+    @media (max-width: 640px) { h1 { font-size: 34px; } }
     .lede {
-      font-size: 16.5px;
+      font-size: 15px;
       color: var(--ink-2);
-      margin: 0 0 30px;
-      max-width: 500px;
-      line-height: 1.62;
+      margin: 0;
+      max-width: 440px;
+      line-height: 1.5;
+      font-weight: 500;
     }
 
-    .cta-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-    .cta-pill {
-      display: inline-flex;
+    /* Bottom row: Buttons directly under robot's feet (left) + Live Telemetry Strip (right) */
+    .hero-bottom-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 28px;
+      margin-top: auto;
+      padding-top: 24px;
+      flex-wrap: wrap;
+    }
+    .feet-buttons {
+      display: flex;
       align-items: center;
       gap: 14px;
-      background: #ffffff;
-      color: var(--ink);
-      border-radius: 999px;
-      padding: 6px 6px 6px 22px;
-      font-size: 15px;
-      font-weight: 600;
-      border: 1px solid var(--border);
-      transition: transform 160ms var(--ease), box-shadow 160ms var(--ease);
+      margin-left: 16%;
+      flex-wrap: wrap;
     }
-    .cta-pill:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -10px rgba(29, 78, 216, 0.28); text-decoration: none; }
-    .cta-circle {
-      width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: #fff;
-      display: grid; place-items: center;
-      transition: transform 180ms var(--ease);
+    @media (max-width: 1120px) { .feet-buttons { margin-left: 4%; } }
+    @media (max-width: 960px) { .feet-buttons { margin-left: 0; } }
+
+    .btn-leash {
+      display: inline-flex; align-items: center; gap: 12px;
+      height: 52px; padding: 0 24px; border-radius: 12px;
+      background: var(--leather); color: #fdfbf7;
+      font-size: 15px; font-weight: 700; letter-spacing: -0.01em;
+      border: 1.5px solid #5c2c12;
+      box-shadow: 0 10px 24px -8px rgba(92, 44, 18, 0.45), inset 0 1px 0 rgba(255,255,255,0.18);
+      transition: transform 160ms var(--ease), background 160ms var(--ease), box-shadow 160ms var(--ease);
     }
-    .cta-pill:hover .cta-circle { transform: translate(2px, -2px); }
+    .btn-leash:hover {
+      background: var(--leather-hover); transform: translateY(-2px); text-decoration: none;
+      box-shadow: 0 16px 30px -8px rgba(92, 44, 18, 0.55);
+    }
+    .btn-pedestal {
+      display: inline-flex; align-items: center; gap: 10px;
+      height: 52px; padding: 0 22px; border-radius: 12px;
+      background: rgba(253, 251, 247, 0.94); color: var(--ink);
+      font-size: 15px; font-weight: 700; letter-spacing: -0.01em;
+      border: 1.5px solid var(--border-strong);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 10px 24px -10px rgba(28, 23, 20, 0.16);
+      transition: transform 160ms var(--ease), border-color 160ms var(--ease);
+    }
+    .btn-pedestal:hover { border-color: var(--ink); transform: translateY(-2px); text-decoration: none; }
+
+    /* Compact Live Telemetry Dock tucked cleanly under the leather strap curve on the right */
+    .telemetry-dock {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(150px, 1fr));
+      gap: 12px;
+      background: rgba(253, 251, 247, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(28, 23, 20, 0.12);
+      box-shadow: 0 20px 44px -20px rgba(28, 23, 20, 0.22);
+      border-radius: 16px;
+      padding: 16px 20px;
+      transform-style: preserve-3d;
+      transition: transform 240ms var(--ease);
+    }
+    @media (max-width: 720px) { .telemetry-dock { grid-template-columns: 1fr; width: 100%; } }
+    .td-cell { display: flex; flex-direction: column; gap: 2px; padding-right: 12px; border-right: 1px solid var(--border); }
+    .td-cell:last-child { border-right: none; padding-right: 0; }
+    .td-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); gap: 8px; }
+    .td-val { font-family: var(--mono); font-size: 20px; font-weight: 600; color: var(--ink); letter-spacing: -0.02em; }
+    .td-val small { font-size: 12px; color: var(--muted); margin-left: 3px; }
+    .td-sub { font-size: 11.5px; color: var(--muted); }
+    .state-tag {
+      font-family: var(--mono); font-size: 11px; padding: 2px 7px; border-radius: 5px;
+      background: var(--ok-bg); color: var(--ok); font-weight: 600;
+    }
+    .state-tag.paused { background: var(--bad-bg); color: var(--bad); }
+    .meter-track { height: 5px; background: var(--surface-2); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+    .meter-fill { height: 100%; width: 0%; background: var(--leather); border-radius: 3px; transition: width 480ms var(--ease); }
 
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -257,83 +291,23 @@
     }
     .btn:active { transform: translateY(1px); }
     .btn:disabled { opacity: 0.45; cursor: wait; transform: none; }
-    .btn-primary { background: var(--accent); color: #ffffff; }
-    .btn-primary:hover { background: var(--accent-hover); text-decoration: none; }
+    .btn-primary { background: var(--leather); color: #fdfbf7; }
+    .btn-primary:hover { background: var(--leather-hover); text-decoration: none; }
     .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border-strong); }
     .btn-secondary:hover { border-color: var(--ink); text-decoration: none; }
     .btn-sm { height: 36px; padding: 0 14px; font-size: 13.5px; border-radius: 8px; }
 
-    /* Bottom Frosted Live Telemetry Strip with 3D Hover Tilt */
-    .hero-telemetry {
-      position: relative;
-      z-index: 6;
-      padding-bottom: 32px;
-    }
-    .telemetry-grid {
-      display: grid;
-      grid-template-columns: 1.2fr 1.2fr 1fr 1fr;
-      gap: 16px;
-    }
-    @media (max-width: 960px) { .telemetry-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 560px) { .telemetry-grid { grid-template-columns: 1fr; } }
-    .t-card {
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.95);
-      box-shadow: 0 12px 32px -18px rgba(15, 23, 42, 0.16);
-      border-radius: 14px;
-      padding: 16px 20px;
-      transform-style: preserve-3d;
-      transition: transform 240ms var(--ease), box-shadow 240ms var(--ease);
-    }
-    .t-card:hover {
-      box-shadow: 0 22px 42px -18px rgba(15, 23, 42, 0.22);
-    }
-    .t-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12.5px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-    .t-val {
-      font-family: var(--mono);
-      font-size: 24px;
-      font-weight: 500;
-      color: var(--ink);
-      letter-spacing: -0.02em;
-    }
-    .t-val small { font-size: 13px; color: var(--muted); margin-left: 4px; }
-    .t-sub { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
-    .state-tag {
-      font-family: var(--mono); font-size: 11.5px; padding: 2px 8px; border-radius: 5px;
-      background: var(--ok-bg); color: var(--ok); font-weight: 500;
-    }
-    .state-tag.paused { background: var(--bad-bg); color: var(--bad); }
-    .meter-track { height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; margin-top: 10px; }
-    .meter-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 3px; transition: width 480ms var(--ease); }
-
-    /* Sections: full-width alternating bands aligned to the exact hero grid */
+    /* Sections: full-width alternating warm ivory & cream-linen bands */
     section { padding: 84px 0; border-bottom: 1px solid var(--border); }
-    section:nth-of-type(odd) { background: #ffffff; }
-    section:nth-of-type(even) { background: #f6f8fb; }
+    section:nth-of-type(odd) { background: #fdfbf7; }
+    section:nth-of-type(even) { background: #f5efe6; }
     .sec-head {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 36px;
-      align-items: end;
-      margin-bottom: 44px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: end; margin-bottom: 44px;
     }
     @media (max-width: 860px) { .sec-head { grid-template-columns: 1fr; gap: 14px; } }
-    .sec-label { font-family: var(--mono); font-size: 12.5px; color: var(--accent); margin-bottom: 10px; }
+    .sec-label { font-family: var(--mono); font-size: 12.5px; color: var(--leather); font-weight: 500; margin-bottom: 10px; }
     h2 {
-      font-weight: 400;
-      font-size: 38px;
-      line-height: 1.12;
-      letter-spacing: -0.03em;
-      margin: 0;
-      color: var(--ink);
+      font-weight: 700; font-size: 38px; line-height: 1.1; letter-spacing: -0.03em; margin: 0; color: var(--ink);
     }
     .sec-intro { font-size: 16px; color: var(--ink-2); margin: 0; line-height: 1.65; }
 
@@ -341,24 +315,21 @@
     .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
     @media (max-width: 820px) { .compare-grid { grid-template-columns: 1fr; } }
     .compare-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px;
       transition: transform 220ms var(--ease), border-color 220ms var(--ease);
     }
     .compare-card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
-    .compare-card.solution { border-color: rgba(29, 78, 216, 0.25); }
+    .compare-card.solution { border-color: rgba(124, 63, 29, 0.30); }
     .compare-head {
       display: flex; justify-content: space-between; align-items: center;
       padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px solid var(--border);
     }
-    .compare-head h3 { margin: 0; font-size: 18px; font-weight: 600; }
+    .compare-head h3 { margin: 0; font-size: 18px; font-weight: 700; }
     .compare-tag { font-family: var(--mono); font-size: 12px; padding: 4px 10px; border-radius: 6px; font-weight: 500; }
     .compare-tag.bad { background: var(--bad-bg); color: var(--bad); }
-    .compare-tag.good { background: var(--accent-soft); color: var(--accent); }
+    .compare-tag.good { background: var(--leather-soft); color: var(--leather); }
     .compare-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
-    .compare-list li strong { display: block; font-weight: 600; color: var(--ink); margin-bottom: 4px; font-size: 15px; }
+    .compare-list li strong { display: block; font-weight: 700; color: var(--ink); margin-bottom: 4px; font-size: 15px; }
     .compare-list li span { color: var(--ink-2); font-size: 14.5px; }
 
     /* Demo 2-column layout */
@@ -369,7 +340,7 @@
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 26px;
     }
     .gate-header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-    .gate-title { font-weight: 600; font-size: 15.5px; color: var(--ink); }
+    .gate-title { font-weight: 700; font-size: 15.5px; color: var(--ink); }
     .gate-sub { font-family: var(--mono); font-size: 12px; color: var(--muted); }
     .gate-stage { display: flex; flex-direction: column; align-items: stretch; }
     .gate-node {
@@ -378,13 +349,13 @@
     }
     .gate-node.active-ok, .gate-node.active-defend { border-color: var(--ok-border); background: var(--ok-bg); transform: scale(1.015); }
     .gate-node.active-bad { border-color: var(--bad-border); background: var(--bad-bg); }
-    .gate-node.active-run { border-color: var(--accent); background: var(--accent-soft); transform: scale(1.015); }
-    .gate-node-name { font-weight: 600; font-size: 14.5px; color: var(--ink); }
+    .gate-node.active-run { border-color: var(--leather); background: var(--leather-soft); transform: scale(1.015); }
+    .gate-node-name { font-weight: 700; font-size: 14.5px; color: var(--ink); }
     .gate-node-meta { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 4px; }
     .gate-track { position: relative; width: 2px; height: 32px; background: var(--border-strong); margin: 0 auto; }
     .gate-packet {
       position: absolute; left: -5px; top: 0%; width: 12px; height: 12px; border-radius: 50%;
-      background: var(--accent); opacity: 0;
+      background: var(--leather); opacity: 0;
       transition: top 380ms var(--ease), opacity 200ms var(--ease), background 200ms var(--ease);
     }
     .gate-packet.running { opacity: 1; top: 68%; }
@@ -395,20 +366,18 @@
       font-size: 13.5px; color: var(--ink-2); display: flex; flex-direction: column; gap: 8px;
     }
 
-    .scenario-list {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
-    }
+    .scenario-list { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
     .scenario {
       display: grid; grid-template-columns: 36px 1fr auto; gap: 4px 16px;
       padding: 22px 26px; border-bottom: 1px solid var(--border); align-items: start;
       transition: background 160ms var(--ease);
     }
     .scenario:last-child { border-bottom: none; }
-    .scenario:hover { background: rgba(15, 23, 42, 0.015); }
+    .scenario:hover { background: rgba(28, 23, 20, 0.02); }
     .sc-num { font-family: var(--mono); font-size: 13.5px; color: var(--muted); padding-top: 2px; }
     .scenario.done-ok .sc-num { color: var(--ok); }
     .scenario.done-block .sc-num { color: var(--bad); }
-    .scenario h3 { margin: 0 0 4px; font-size: 16px; font-weight: 600; color: var(--ink); }
+    .scenario h3 { margin: 0 0 4px; font-size: 16px; font-weight: 700; color: var(--ink); }
     .scenario p { margin: 0; font-size: 14.5px; color: var(--ink-2); max-width: 42em; }
     .solves {
       display: inline-block; margin-top: 8px; font-size: 12.5px; color: var(--muted);
@@ -432,7 +401,7 @@
     .result.show { display: block; opacity: 1; transform: translateY(0); }
     .result.ok { background: var(--ok-bg); border-color: var(--ok-border); }
     .result.block { background: var(--bad-bg); border-color: var(--bad-border); }
-    .result-title { font-weight: 600; color: var(--ink); }
+    .result-title { font-weight: 700; color: var(--ink); }
     .result.ok .result-title { color: var(--ok); }
     .result.block .result-title { color: var(--bad); }
     .result-body { color: var(--ink-2); margin-top: 4px; }
@@ -441,11 +410,10 @@
     .result summary { cursor: pointer; font-size: 13px; color: var(--muted); }
     .result pre { margin: 8px 0 0; font-family: var(--mono); font-size: 12.5px; color: var(--ink-2); white-space: pre-wrap; word-break: break-all; }
 
-    /* Vault State & Activity */
     .split { display: grid; grid-template-columns: 0.95fr 1.15fr; gap: 28px; }
     @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
     .subcard { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px; }
-    .subcard h3 { margin: 0 0 16px; font-size: 16.5px; font-weight: 600; color: var(--ink); }
+    .subcard h3 { margin: 0 0 16px; font-size: 16.5px; font-weight: 700; color: var(--ink); }
     .kv {
       display: flex; justify-content: space-between; align-items: center; gap: 12px;
       padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 14px;
@@ -468,7 +436,6 @@
     .tl-tag.new { color: var(--ok); }
     .tl-sub { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-    /* Code */
     .code-shell { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
     .tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--bg); padding: 0 16px; gap: 8px; }
     .tab {
@@ -476,18 +443,16 @@
       border-bottom: 2px solid transparent; padding: 13px 10px; margin-bottom: -1px;
       color: var(--muted); cursor: pointer;
     }
-    .tab.active { color: var(--ink); border-bottom-color: var(--accent); font-weight: 500; }
+    .tab.active { color: var(--ink); border-bottom-color: var(--leather); font-weight: 600; }
     pre.code {
       margin: 0; padding: 24px; font-family: var(--mono); font-size: 13px; line-height: 1.65;
       overflow-x: auto; color: var(--ink-2); background: var(--surface);
     }
     .c-k { color: var(--ink); font-weight: 600; }
     .c-s { color: var(--ok); }
-    .c-c { color: #64748b; }
-    .c-f { color: var(--accent); }
-    .lab {
-      margin-top: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px;
-    }
+    .c-c { color: #786c61; }
+    .c-f { color: var(--leather); }
+    .lab { margin-top: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
     .lab p { margin: 0 0 16px; color: var(--ink-2); font-size: 15px; max-width: 48em; }
 
     .note { max-width: 46em; }
@@ -496,13 +461,13 @@
     .faq { margin-top: 40px; max-width: 48em; }
     .faq details { border-top: 1px solid var(--border); padding: 16px 0; }
     .faq details:last-child { border-bottom: 1px solid var(--border); }
-    .faq summary { cursor: pointer; font-weight: 600; font-size: 16px; color: var(--ink); }
+    .faq summary { cursor: pointer; font-weight: 700; font-size: 16px; color: var(--ink); }
     .faq p { color: var(--ink-2); margin: 8px 0 0; font-size: 15px; }
 
     .reveal { opacity: 0; transform: translateY(14px); transition: opacity 420ms var(--ease), transform 420ms var(--ease); }
     .reveal.visible { opacity: 1; transform: translateY(0); }
 
-    footer { padding: 36px 0 48px; font-size: 14px; color: var(--muted); background: #ffffff; }
+    footer { padding: 36px 0 48px; font-size: 14px; color: var(--muted); background: #fdfbf7; }
     footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
     footer a { color: var(--muted); margin-left: 20px; }
     footer a:first-child { margin-left: 0; }
@@ -511,24 +476,21 @@
 <body>
   <div id="scrollBar"></div>
 
-  <!-- FULL-BLEED 3D HERO STAGE -->
+  <!-- FULL-PAGE 3D AI AGENT ON SADDLE-LEATHER LEASH HERO -->
   <header class="hero-stage" id="heroStage">
     <div class="hero-bg-wrap">
-      <img class="hero-bg-img" id="heroImg" src="./hero-3d.jpg" alt="3D translucent crystal-glass post-quantum lattice vault inside a silver spending leash ring" />
+      <img class="hero-bg-img" id="heroImg" src="./hero-3d.jpg" alt="3D autonomous AI robot companion held safely by a stitched saddle-brown leather leash" />
       <div class="hero-scrim"></div>
-      <div class="lattice-pulse">
-        <div class="lattice-ring"></div>
-        <div class="lattice-ring"></div>
-      </div>
+      <div class="clasp-pulse"><div class="clasp-ring"></div></div>
     </div>
 
     <div class="hero-nav-bar">
       <nav class="wrap hero-nav">
         <a class="brand" href="#">
           <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
-            <rect width="36" height="36" rx="10" fill="#0f172a"/>
-            <ellipse cx="18" cy="18" rx="11.5" ry="6.5" transform="rotate(-28 18 18)" fill="none" stroke="#ffffff" stroke-width="2"/>
-            <rect x="14" y="14" width="8" height="8" rx="2" fill="#d97706"/>
+            <rect width="36" height="36" rx="10" fill="#1c1714"/>
+            <path d="M8 23c4.5 2.5 11.5 1.5 20-8" fill="none" stroke="#a35529" stroke-width="3.6" stroke-linecap="round"/>
+            <circle cx="12" cy="21" r="4.2" fill="none" stroke="#d49b38" stroke-width="2.2"/>
           </svg>
           Leash
         </a>
@@ -540,78 +502,55 @@
         </div>
         <div class="nav-right">
           <span class="net-status"><span class="net-dot" id="netDot"></span><span id="netText">connecting</span></span>
-          <a class="nav-pill" href="https://github.com/xoqoniy/orbitguard" target="_blank" rel="noreferrer">GitHub &amp; CI</a>
+          <a class="nav-pill" href="https://github.com/xoqoniy/leash" target="_blank" rel="noreferrer">GitHub &amp; CI</a>
         </div>
       </nav>
     </div>
 
-    <div class="hero-body">
-      <div class="wrap">
-        <div class="hero-content">
+    <div class="wrap hero-canvas">
+      <!-- Bold Editorial Copy positioned above the sweeping leather leash -->
+      <div class="hero-headline-row">
+        <div class="hero-copy">
           <p class="hero-kicker">
             <span class="hero-kicker-badge">Stellar Protocol 30 · ML-DSA-44</span>
-            <a href="https://stellar.expert/explorer/testnet/contract/CC32WT7L55WGLJFHN6A3L3U5AZVPOG34L4VNNBJL6TGKGVEVLQ73M4PW" target="_blank" rel="noreferrer">Inspect live Testnet contract (16.2 KB Wasm)</a>
+            <a href="https://stellar.expert/explorer/testnet/contract/CC32WT7L55WGLJFHN6A3L3U5AZVPOG34L4VNNBJL6TGKGVEVLQ73M4PW" target="_blank" rel="noreferrer">Live Testnet contract (16.2 KB Wasm)</a>
           </p>
           <h1>
-            Give your AI agent<br/>
-            a spending leash,<br/>
-            <span class="soft">not your treasury key.</span>
+            Put your AI agent<br/>
+            on a <span class="leather-accent">spending leash,</span><br/>
+            not your treasury key.
           </h1>
           <p class="lede">
-            Leash is a Soroban Protocol 30 vault with two separate keys. The owner authorizes rules with NIST FIPS 204 ML-DSA-44. The AI agent gets a bounded Ed25519 allowance with per-tx caps, rolling 24h limits, and an on-chain merchant allowlist.
+            Post-quantum ML-DSA-44 owner control meets capped Ed25519 agent budgets and on-chain merchant allowlists on Stellar Protocol 30.
           </p>
-          <div class="cta-row">
-            <a class="cta-pill" href="#demo">
-              <span>Test live attacks on Testnet</span>
-              <span class="cta-circle">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
-              </span>
-            </a>
-            <a class="btn btn-secondary" href="#developers">Agent SDK &amp; Rust</a>
-          </div>
         </div>
       </div>
-    </div>
 
-    <!-- Live Frosted 3D-Tilt Telemetry Strip -->
-    <div class="hero-telemetry">
-      <div class="wrap">
-        <div class="telemetry-grid">
-          <div class="t-card tilt-card">
-            <div class="t-top">
-              <span>Live Testnet vault</span>
-              <span class="state-tag" id="pauseTag">loading</span>
-            </div>
-            <div class="t-val" id="vaultBal">&nbsp;<small>XLM</small></div>
-            <div class="t-sub" id="vaultMeta">Reading soroban-testnet.stellar.org</div>
+      <!-- Bottom Row: Buttons anchored directly under the AI robot's feet + Live Telemetry Dock on right -->
+      <div class="hero-bottom-row">
+        <div class="feet-buttons">
+          <a class="btn-leash" href="#demo">
+            <span>Test live attacks</span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+          </a>
+          <a class="btn-pedestal" href="#developers">Agent SDK &amp; Rust</a>
+        </div>
+
+        <div class="telemetry-dock tilt-card">
+          <div class="td-cell">
+            <div class="td-top"><span>Live vault</span><span class="state-tag" id="pauseTag">loading</span></div>
+            <div class="td-val" id="vaultBal">&nbsp;<small>XLM</small></div>
+            <div class="td-sub" id="vaultMeta">soroban-testnet</div>
           </div>
-
-          <div class="t-card tilt-card">
-            <div class="t-top">
-              <span>Agent budget left (24h)</span>
-              <span class="mono" id="budgetPct" style="color:var(--ink);">-</span>
-            </div>
-            <div class="t-val" id="remBudget">-</div>
+          <div class="td-cell">
+            <div class="td-top"><span>24h budget</span><span class="mono" id="budgetPct">-</span></div>
+            <div class="td-val" id="remBudget">-</div>
             <div class="meter-track"><div class="meter-fill" id="budgetBar"></div></div>
-            <div class="t-sub" id="budgetMeta">Rolling 24-hour window</div>
           </div>
-
-          <div class="t-card tilt-card">
-            <div class="t-top">
-              <span>Hard on-chain limits</span>
-              <span class="mono" id="merchantStatus" style="color:var(--ok);">-</span>
-            </div>
-            <div class="t-val" id="perTxCap">-</div>
-            <div class="t-sub">Per-tx cap · <span id="dailyCap">-</span> daily · exp <span id="policyExp">-</span></div>
-          </div>
-
-          <div class="t-card tilt-card">
-            <div class="t-top">
-              <span>Owner authority</span>
-              <a href="#" id="refreshBtn" class="mono" style="font-size:11.5px;">refresh rpc</a>
-            </div>
-            <div class="t-val">ML-DSA-44</div>
-            <div class="t-sub"><span id="ledgerSeq">ledger -</span> · native Protocol 30</div>
+          <div class="td-cell">
+            <div class="td-top"><span>Hard limits</span><a href="#" id="refreshBtn" class="mono" style="font-size:11px;">refresh</a></div>
+            <div class="td-val" id="perTxCap">-</div>
+            <div class="td-sub"><span id="dailyCap">-</span>/day · <span id="ledgerSeq">ledger -</span></div>
           </div>
         </div>
       </div>
@@ -908,8 +847,8 @@ agent.<span class="c-f">require_auth</span>();
     <div class="wrap">
       <span>Leash &middot; MIT licensed &middot; Built on Stellar Protocol 30</span>
       <span>
-        <a href="https://github.com/xoqoniy/orbitguard" target="_blank" rel="noreferrer">GitHub</a>
-        <a href="https://github.com/xoqoniy/orbitguard/actions" target="_blank" rel="noreferrer">CI (10 Rust tests)</a>
+        <a href="https://github.com/xoqoniy/leash" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://github.com/xoqoniy/leash/actions" target="_blank" rel="noreferrer">CI (10 Rust tests)</a>
         <a href="https://stellar.expert/explorer/testnet/contract/CC32WT7L55WGLJFHN6A3L3U5AZVPOG34L4VNNBJL6TGKGVEVLQ73M4PW" target="_blank" rel="noreferrer">Stellar Expert</a>
       </span>
     </div>
@@ -954,14 +893,14 @@ agent.<span class="c-f">require_auth</span>();
       return f ? `${whole}.${f}` : `${whole}`;
     }
 
-    // 3D Hero mouse parallax + subtle perspective tilt on telemetry cards
+    // 3D Hero mouse parallax + 3D tilt on telemetry dock
     const heroStage = $('heroStage');
     const heroImg = $('heroImg');
     heroStage.addEventListener('mousemove', (e) => {
       const r = heroStage.getBoundingClientRect();
       const dx = (e.clientX - r.left) / r.width - 0.5;
       const dy = (e.clientY - r.top) / r.height - 0.5;
-      heroImg.style.transform = `translate3d(${(-3 - dx * 2.4).toFixed(2)}%, ${(-3 - dy * 1.8).toFixed(2)}%, 0) rotateY(${(dx * 3.5).toFixed(2)}deg) rotateX(${(-dy * 2.5).toFixed(2)}deg) scale(1.03)`;
+      heroImg.style.transform = `translate3d(${(-3 - dx * 2.2).toFixed(2)}%, ${(-3 - dy * 1.6).toFixed(2)}%, 0) rotateY(${(dx * 2.6).toFixed(2)}deg) rotateX(${(-dy * 1.8).toFixed(2)}deg) scale(1.03)`;
     });
     heroStage.addEventListener('mouseleave', () => {
       heroImg.style.transform = 'translate3d(-3%, -3%, 0) scale(1.02)';
@@ -972,7 +911,7 @@ agent.<span class="c-f">require_auth</span>();
         const r = card.getBoundingClientRect();
         const x = (e.clientX - r.left) / r.width - 0.5;
         const y = (e.clientY - r.top) / r.height - 0.5;
-        card.style.transform = `perspective(900px) rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 7).toFixed(2)}deg) translateY(-2px)`;
+        card.style.transform = `perspective(900px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg) translateY(-2px)`;
       });
       card.addEventListener('mouseleave', () => {
         card.style.transform = '';
@@ -1002,7 +941,7 @@ agent.<span class="c-f">require_auth</span>();
       if (mode === 'running') {
         nL.classList.add('active-run');
         nM.classList.add('active-run');
-        $('gateStateText').style.color = 'var(--accent)';
+        $('gateStateText').style.color = 'var(--leather)';
         requestAnimationFrame(() => pL.classList.add('running'));
       } else if (mode === 'ok') {
         nM.classList.add('active-ok');
@@ -1087,13 +1026,12 @@ agent.<span class="c-f">require_auth</span>();
           activity = [...(dep.transactions || [])];
         }
         const agentSc = new Address(dep.agentPublic).toScVal();
-        const [latest, cfg, balance, policy, rem, allowed] = await Promise.all([
+        const [latest, cfg, balance, policy, rem] = await Promise.all([
           server.getLatestLedger(),
           readContract('get_config'),
           readContract('get_balance'),
           readContract('get_policy', [agentSc]),
           readContract('get_remaining_daily_budget', [agentSc]),
-          readContract('is_merchant_allowed', [new Address(dep.merchantPublic).toScVal()]),
         ]);
 
         currentNonce = BigInt(cfg?.nonce ?? 0);
@@ -1104,7 +1042,7 @@ agent.<span class="c-f">require_auth</span>();
         tag.className = 'state-tag' + (paused ? ' paused' : '');
 
         $('vaultBal').innerHTML = `${fmt(balance)}<small>XLM</small>`;
-        $('vaultMeta').textContent = `Agent spent ${fmt(cfg?.total_spent ?? 0)} XLM across ${cfg?.tx_count ?? 0} payment${Number(cfg?.tx_count) === 1 ? '' : 's'}.`;
+        $('vaultMeta').textContent = `${cfg?.tx_count ?? 0} payment${Number(cfg?.tx_count) === 1 ? '' : 's'} · ${fmt(cfg?.total_spent ?? 0)} XLM`;
         $('ledgerSeq').textContent = `ledger ${latest.sequence}`;
         $('gateLedger').textContent = `Protocol ${latest.protocolVersion} · ledger ${latest.sequence}`;
 
@@ -1112,15 +1050,12 @@ agent.<span class="c-f">require_auth</span>();
           const spent = Number(fmt(policy.spent_in_window));
           const daily = Number(fmt(policy.daily_limit)) || 1;
           const pct = Math.min(100, Math.round((spent / daily) * 100));
-          $('remBudget').innerHTML = `${fmt(rem)}<small>/ ${fmt(policy.daily_limit)} XLM</small>`;
+          $('remBudget').innerHTML = `${fmt(rem)}<small>/ ${fmt(policy.daily_limit)}</small>`;
           $('budgetBar').style.width = `${pct}%`;
-          $('budgetMeta').textContent = `${fmt(policy.spent_in_window)} XLM used in 24h window`;
-          $('budgetPct').textContent = `${pct}% used`;
+          $('budgetPct').textContent = `${pct}%`;
           $('perTxCap').textContent = `${fmt(policy.max_per_tx)} XLM`;
           $('dailyCap').textContent = `${fmt(policy.daily_limit)} XLM`;
-          $('policyExp').textContent = new Date(Number(policy.expires_at) * 1000).toISOString().slice(0, 10);
         }
-        $('merchantStatus').textContent = allowed ? '1 approved' : '0';
 
         addrCell('contractLink', dep.contractId, 'contract');
         addrCell('agentAddr', dep.agentPublic, 'account');
