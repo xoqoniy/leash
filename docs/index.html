@@ -190,8 +190,10 @@
     </div>
   </div>
 
+  <script src="./stellar-sdk.min.js"></script>
   <script type="module">
-    import {
+    import { ml_dsa44 } from './ml-dsa.bundle.js';
+    const {
       Account,
       Address,
       Contract,
@@ -201,8 +203,7 @@
       nativeToScVal,
       rpc,
       scValToNative,
-    } from 'https://esm.sh/@stellar/stellar-sdk@17.5.0';
-    import { ml_dsa44 } from 'https://esm.sh/@noble/post-quantum@0.8.1/ml-dsa.js';
+    } = window.StellarSdk;
 
     const EXPLORER = 'https://stellar.expert/explorer/testnet';
     const STROOPS = 10_000_000n;
