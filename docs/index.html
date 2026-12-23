@@ -3,549 +3,378 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OrbitGuard | Give your AI agent a budget, not your keys</title>
-  <meta name="description" content="OrbitGuard is a Stellar Protocol 30 vault: the owner holds a quantum-safe ML-DSA-44 key, the AI agent gets a small, capped, revocable allowance enforced on-chain." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%2338bdf8' stroke-width='2.5'/%3E%3Cpath d='M16 7l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10v-5z' fill='%2322c55e'/%3E%3C/svg%3E" />
+  <title>OrbitGuard: give your agent a budget, not your keys</title>
+  <meta name="description" content="A Stellar Protocol 30 vault. The owner holds an ML-DSA-44 key, the AI agent gets a capped, revocable allowance enforced by the contract." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b1b1b'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23f6f4ef' stroke-width='3'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #060a12;
-      --bg-2: #0a101c;
-      --card: #0f1726;
-      --card-hi: #131d30;
-      --border: #1d2a40;
-      --border-hi: #2a3b58;
-      --text: #e8eef7;
-      --muted: #8a99b3;
-      --dim: #5d6c86;
-      --accent: #38bdf8;
-      --accent-2: #818cf8;
-      --green: #22c55e;
-      --red: #f87171;
-      --amber: #fbbf24;
-      --radius: 14px;
-      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --paper: #f6f4ef;
+      --paper-2: #efece4;
+      --ink: #1b1b1b;
+      --ink-2: #3a3833;
+      --muted: #6f6a60;
+      --rule: #dcd7cb;
+      --rule-2: #c9c3b4;
+      --ok: #1e6b45;
+      --ok-bg: #e6efe8;
+      --bad: #a8361f;
+      --bad-bg: #f5e6e1;
+      --link: #1d4f91;
+      --serif: 'Source Serif 4', Georgia, serif;
+      --sans: 'IBM Plex Sans', -apple-system, 'Segoe UI', sans-serif;
+      --mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.55;
-      font-size: 15px;
-      -webkit-font-smoothing: antialiased;
-    }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    code, .mono { font-family: var(--mono); font-size: 0.88em; }
-    .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    a { color: var(--link); text-underline-offset: 2px; }
+    code, .mono { font-family: var(--mono); font-size: 0.9em; }
+    p code, li code, span code { background: var(--paper-2); padding: 1px 5px; border-radius: 3px; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 28px; }
 
-    /* NAV */
-    nav {
-      position: sticky; top: 0; z-index: 50;
-      background: rgba(6, 10, 18, 0.82); backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 62px; gap: 16px; }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; color: var(--text); letter-spacing: -0.01em; }
-    .brand:hover { text-decoration: none; }
-    .nav-links { display: flex; gap: 22px; font-size: 14px; }
-    .nav-links a { color: var(--muted); }
-    .nav-links a:hover { color: var(--text); text-decoration: none; }
-    .net-pill {
-      display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600;
-      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border-hi); color: var(--muted); background: var(--card);
-    }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 3px rgba(251,191,36,0.15); }
-    .dot.live { background: var(--green); box-shadow: 0 0 0 3px rgba(34,197,94,0.18); animation: pulse 2s infinite; }
-    .dot.err { background: var(--red); box-shadow: 0 0 0 3px rgba(248,113,113,0.18); }
-    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
-    @media (max-width: 820px) { .nav-links { display: none; } }
+    /* top bar */
+    .top { border-bottom: 1px solid var(--rule); }
+    .top-inner { display: flex; align-items: center; justify-content: space-between; height: 58px; gap: 20px; }
+    .brand { font-family: var(--serif); font-weight: 600; font-size: 20px; color: var(--ink); text-decoration: none; }
+    .top nav { display: flex; gap: 24px; font-size: 14.5px; }
+    .top nav a { color: var(--ink-2); text-decoration: none; }
+    .top nav a:hover { color: var(--ink); text-decoration: underline; }
+    .net { font-family: var(--mono); font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #b9a46a; }
+    .dot.live { background: var(--ok); }
+    .dot.err { background: var(--bad); }
+    @media (max-width: 760px) { .top nav { display: none; } }
 
-    /* HERO */
-    .hero {
-      position: relative; overflow: hidden; padding: 72px 0 56px;
-      background:
-        radial-gradient(700px 380px at 82% 10%, rgba(56,189,248,0.14), transparent 60%),
-        radial-gradient(600px 340px at 8% 30%, rgba(129,140,248,0.10), transparent 60%);
-      border-bottom: 1px solid var(--border);
-    }
-    .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; }
-    @media (max-width: 940px) { .hero-grid { grid-template-columns: 1fr; } }
-    .eyebrow {
-      display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--accent);
-      background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.25); padding: 5px 12px; border-radius: 999px; margin-bottom: 18px;
-    }
-    h1.hero-title { font-size: 50px; line-height: 1.08; letter-spacing: -0.03em; margin: 0 0 18px; font-weight: 800; }
-    h1.hero-title .grad { background: linear-gradient(90deg, #38bdf8, #22c55e); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    @media (max-width: 600px) { h1.hero-title { font-size: 36px; } }
-    .hero-sub { font-size: 17.5px; color: var(--muted); max-width: 580px; margin: 0 0 28px; }
-    .hero-sub b { color: var(--text); font-weight: 600; }
-    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    /* hero */
+    .hero { padding: 64px 0 56px; border-bottom: 1px solid var(--rule); }
+    .hero-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 56px; align-items: start; }
+    @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; gap: 36px; } }
+    .tagline { font-family: var(--mono); font-size: 12.5px; color: var(--muted); margin: 0 0 18px; }
+    h1 { font-family: var(--serif); font-weight: 600; font-size: 48px; line-height: 1.1; letter-spacing: -0.015em; margin: 0 0 20px; }
+    @media (max-width: 600px) { h1 { font-size: 36px; } }
+    .hero p.lede { font-size: 18px; color: var(--ink-2); margin: 0 0 26px; max-width: 34em; }
+    .actions { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; font-size: 15px; }
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      font-family: inherit; font-weight: 600; font-size: 14px; border-radius: 10px; padding: 11px 18px;
-      border: 1px solid transparent; cursor: pointer; transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.15s;
-      text-decoration: none !important; color: var(--text);
+      font-family: var(--sans); font-size: 14.5px; font-weight: 500; cursor: pointer;
+      background: var(--ink); color: var(--paper); border: 1px solid var(--ink); border-radius: 4px; padding: 9px 16px;
+      text-decoration: none; display: inline-block;
     }
-    .btn:hover { transform: translateY(-1px); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-    .btn-primary { background: var(--accent); color: #04121f; }
-    .btn-primary:hover { background: #5ccaf9; }
-    .btn-ghost { background: var(--card); border-color: var(--border-hi); }
-    .btn-ghost:hover { border-color: var(--accent); }
-    .btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 8px; }
+    .btn:hover { background: #000; }
+    .btn.line { background: transparent; color: var(--ink); border-color: var(--rule-2); }
+    .btn.line:hover { border-color: var(--ink); }
+    .btn:disabled { opacity: 0.5; cursor: wait; }
 
-    .hero-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 40px; border: 1px solid var(--border); border-radius: var(--radius); background: rgba(15,23,38,0.6); }
-    .hero-stat { padding: 16px 18px; border-right: 1px solid var(--border); }
-    .hero-stat:last-child { border-right: none; }
-    .hero-stat .n { font-size: 20px; font-weight: 700; }
-    .hero-stat .l { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    @media (max-width: 640px) { .hero-stats { grid-template-columns: repeat(2, 1fr); } .hero-stat:nth-child(2) { border-right: none; } .hero-stat:nth-child(-n+2) { border-bottom: 1px solid var(--border); } }
+    .facts { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 14px; color: var(--muted); }
+    .facts b { color: var(--ink); font-weight: 600; }
 
-    /* Vault visual card in hero */
-    .vault-card {
-      background: linear-gradient(180deg, var(--card-hi), var(--card));
-      border: 1px solid var(--border-hi); border-radius: 18px; padding: 22px;
-      box-shadow: 0 30px 80px -30px rgba(56,189,248,0.25);
-    }
-    .vault-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    .vault-title { font-size: 13px; font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: 8px; }
-    .status-tag { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(34,197,94,0.12); color: var(--green); border: 1px solid rgba(34,197,94,0.3); }
-    .status-tag.paused { background: rgba(248,113,113,0.12); color: var(--red); border-color: rgba(248,113,113,0.35); }
-    .vault-balance { font-size: 40px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
-    .vault-balance small { font-size: 18px; color: var(--muted); font-weight: 600; margin-left: 4px; }
-    .vault-meta { font-size: 13px; color: var(--muted); margin-top: 6px; }
-    .budget { margin-top: 20px; padding-top: 18px; border-top: 1px dashed var(--border-hi); }
-    .budget-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
-    .budget-row b { color: var(--text); font-weight: 600; }
-    .bar { height: 10px; background: #18233a; border-radius: 99px; overflow: hidden; margin: 10px 0 8px; }
-    .bar > div { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #22c55e); border-radius: 99px; transition: width 0.6s ease; }
-    .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
-    .rule { background: var(--bg-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
-    .rule .k { font-size: 11.5px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
-    .rule .v { font-size: 14.5px; font-weight: 600; margin-top: 2px; }
-    .vault-foot { margin-top: 16px; font-size: 12px; color: var(--dim); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    /* vault panel, styled like a statement */
+    .panel { background: #fff; border: 1px solid var(--rule); border-radius: 6px; }
+    .panel-head { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 18px; border-bottom: 1px solid var(--rule); font-size: 13.5px; color: var(--muted); }
+    .tag { font-family: var(--mono); font-size: 12px; padding: 1px 7px; border-radius: 3px; background: var(--ok-bg); color: var(--ok); }
+    .tag.paused { background: var(--bad-bg); color: var(--bad); }
+    .panel-body { padding: 18px; }
+    .bal { font-family: var(--serif); font-size: 42px; font-weight: 600; line-height: 1; }
+    .bal small { font-family: var(--sans); font-size: 16px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+    .bal-sub { font-size: 13.5px; color: var(--muted); margin-top: 8px; }
+    .meter { margin: 20px 0 6px; height: 6px; background: var(--paper-2); border-radius: 3px; overflow: hidden; }
+    .meter > div { height: 100%; width: 0; background: var(--ink); transition: width 0.5s ease; }
+    .meter-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+    .meter-row b { color: var(--ink); font-weight: 600; }
+    dl.lines { margin: 18px 0 0; border-top: 1px solid var(--rule); }
+    dl.lines div { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dotted var(--rule-2); font-size: 14px; }
+    dl.lines dt { color: var(--muted); }
+    dl.lines dd { margin: 0; font-family: var(--mono); font-size: 13.5px; }
+    .panel-foot { display: flex; justify-content: space-between; padding: 10px 18px; border-top: 1px solid var(--rule); font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    .panel-foot a { color: var(--muted); }
 
-    /* SECTIONS */
-    section { padding: 72px 0; border-bottom: 1px solid var(--border); }
-    .section-head { max-width: 680px; margin-bottom: 36px; }
-    .kicker { font-size: 12.5px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; }
-    h2 { font-size: 32px; letter-spacing: -0.02em; margin: 0 0 12px; line-height: 1.15; }
-    .lead { color: var(--muted); font-size: 16px; margin: 0; }
+    /* sections */
+    section { padding: 64px 0; border-bottom: 1px solid var(--rule); }
+    .sec-num { font-family: var(--mono); font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
+    h2 { font-family: var(--serif); font-weight: 600; font-size: 32px; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 14px; max-width: 22em; }
+    .intro { color: var(--ink-2); font-size: 17px; max-width: 38em; margin: 0 0 36px; }
 
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    @media (max-width: 880px) { .grid-3 { grid-template-columns: 1fr; } }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; }
-    .icon {
-      width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; margin-bottom: 14px;
-      background: rgba(56,189,248,0.1); color: var(--accent); border: 1px solid rgba(56,189,248,0.22);
-    }
-    .icon.red { background: rgba(248,113,113,0.1); color: var(--red); border-color: rgba(248,113,113,0.25); }
-    .icon.green { background: rgba(34,197,94,0.1); color: var(--green); border-color: rgba(34,197,94,0.25); }
-    .icon.violet { background: rgba(129,140,248,0.1); color: var(--accent-2); border-color: rgba(129,140,248,0.25); }
-    .card h3 { margin: 0 0 6px; font-size: 17px; }
-    .card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+    .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; }
+    @media (max-width: 820px) { .cols { grid-template-columns: 1fr; gap: 24px; } }
+    .cols > div { border-top: 2px solid var(--ink); padding-top: 14px; }
+    .cols h3 { font-size: 16.5px; font-weight: 600; margin: 0 0 6px; }
+    .cols p { margin: 0; color: var(--ink-2); font-size: 15px; }
 
-    /* HOW IT WORKS */
-    .flow { display: grid; grid-template-columns: 1fr 48px 1.2fr 48px 1fr; align-items: stretch; gap: 0; }
-    @media (max-width: 940px) { .flow { grid-template-columns: 1fr; gap: 12px; } .flow-arrow { transform: rotate(90deg); height: 30px; } }
-    .flow-node { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
-    .flow-node.center { border-color: rgba(56,189,248,0.45); background: linear-gradient(180deg, rgba(56,189,248,0.07), var(--card)); }
-    .flow-node .who { font-size: 12px; font-weight: 700; color: var(--dim); text-transform: uppercase; letter-spacing: 0.06em; }
-    .flow-node h3 { margin: 6px 0 8px; font-size: 17px; }
-    .flow-node ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
-    .flow-node li { margin: 3px 0; }
-    .flow-arrow { display: grid; place-items: center; color: var(--dim); }
+    /* how it works table */
+    table.how { width: 100%; border-collapse: collapse; font-size: 15px; }
+    table.how th { text-align: left; font-weight: 600; font-size: 13.5px; color: var(--muted); padding: 0 16px 10px 0; border-bottom: 2px solid var(--ink); }
+    table.how td { vertical-align: top; padding: 14px 16px 14px 0; border-bottom: 1px solid var(--rule); color: var(--ink-2); }
+    table.how td:first-child { font-weight: 600; color: var(--ink); width: 20%; }
+    @media (max-width: 720px) { table.how, table.how tbody, table.how tr, table.how td { display: block; width: 100% !important; } table.how thead { display: none; } table.how td { padding: 4px 0; border: none; } table.how tr { padding: 12px 0; border-bottom: 1px solid var(--rule); } }
 
-    /* DEMO */
-    .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-    @media (max-width: 900px) { .demo-grid { grid-template-columns: 1fr; } }
-    .scenario { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; transition: border-color 0.2s; }
-    .scenario:hover { border-color: var(--border-hi); }
-    .scenario-top { display: flex; gap: 14px; align-items: flex-start; }
-    .step-num {
-      flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
-      font-size: 13px; font-weight: 700; background: var(--bg-2); border: 1px solid var(--border-hi); color: var(--muted);
-    }
-    .scenario.done-ok .step-num { background: rgba(34,197,94,0.15); border-color: rgba(34,197,94,0.4); color: var(--green); }
-    .scenario.done-block .step-num { background: rgba(248,113,113,0.12); border-color: rgba(248,113,113,0.4); color: var(--red); }
-    .scenario h3 { margin: 2px 0 4px; font-size: 16.5px; }
-    .scenario p { margin: 0; color: var(--muted); font-size: 14px; }
-    .expect { display: inline-block; margin-top: 10px; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 6px; }
-    .expect.ok { background: rgba(34,197,94,0.1); color: var(--green); }
-    .expect.block { background: rgba(248,113,113,0.1); color: var(--red); }
-    .scenario-actions { margin-top: 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-    .scenario-actions input, .scenario-actions select {
-      background: var(--bg-2); border: 1px solid var(--border-hi); color: var(--text); font-family: inherit;
-      padding: 8px 10px; border-radius: 8px; font-size: 13.5px;
-    }
-    .scenario-actions input { width: 96px; }
-
-    .result { margin-top: 14px; border-radius: 10px; padding: 14px; font-size: 14px; display: none; border: 1px solid var(--border); background: var(--bg-2); }
-    .result.show { display: block; animation: fadeIn 0.25s ease; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-    .result.ok { border-color: rgba(34,197,94,0.4); background: rgba(34,197,94,0.06); }
-    .result.block { border-color: rgba(248,113,113,0.4); background: rgba(248,113,113,0.06); }
-    .result.pending { border-color: rgba(56,189,248,0.35); }
-    .result-title { font-weight: 700; display: flex; align-items: center; gap: 8px; }
-    .result.ok .result-title { color: var(--green); }
-    .result.block .result-title { color: var(--red); }
-    .result.pending .result-title { color: var(--accent); }
-    .result-body { color: var(--muted); margin-top: 4px; font-size: 13.5px; }
+    /* demo */
+    .demo-note { font-size: 14.5px; color: var(--muted); border-left: 3px solid var(--rule-2); padding: 2px 0 2px 14px; margin: -14px 0 28px; max-width: 46em; }
+    .scenario { display: grid; grid-template-columns: 40px 1fr auto; gap: 4px 18px; padding: 20px 0; border-top: 1px solid var(--rule); align-items: start; }
+    .scenario:last-of-type { border-bottom: 1px solid var(--rule); }
+    .n { font-family: var(--mono); font-size: 14px; color: var(--muted); padding-top: 2px; }
+    .scenario.done-ok .n { color: var(--ok); }
+    .scenario.done-block .n { color: var(--bad); }
+    .scenario h3 { margin: 0 0 2px; font-size: 17px; font-weight: 600; }
+    .scenario p { margin: 0; color: var(--ink-2); font-size: 15px; max-width: 40em; }
+    .expect { font-size: 13px; color: var(--muted); margin-top: 6px; }
+    .ctl { display: flex; gap: 8px; align-items: center; }
+    .ctl input { width: 74px; font-family: var(--mono); font-size: 14px; padding: 8px 8px; border: 1px solid var(--rule-2); border-radius: 4px; background: #fff; color: var(--ink); }
+    .ctl span { font-size: 13.5px; color: var(--muted); }
+    @media (max-width: 680px) { .scenario { grid-template-columns: 32px 1fr; } .ctl { grid-column: 2; margin-top: 10px; } }
+    .result { grid-column: 2 / -1; display: none; margin-top: 12px; padding: 12px 14px; border-radius: 4px; font-size: 14.5px; background: var(--paper-2); }
+    .result.show { display: block; }
+    .result.ok { background: var(--ok-bg); }
+    .result.block { background: var(--bad-bg); }
+    .result-title { font-weight: 600; }
+    .result.ok .result-title { color: var(--ok); }
+    .result.block .result-title { color: var(--bad); }
+    .result-body { color: var(--ink-2); margin-top: 2px; }
     .result-body a { word-break: break-all; }
-    .result details { margin-top: 10px; }
-    .result summary { cursor: pointer; font-size: 12.5px; color: var(--dim); }
-    .result pre { margin: 8px 0 0; font-family: var(--mono); font-size: 12px; color: #b9c6da; white-space: pre-wrap; word-break: break-all; }
-    .spinner { width: 14px; height: 14px; border: 2px solid rgba(56,189,248,0.3); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block; }
+    .result details { margin-top: 8px; }
+    .result summary { cursor: pointer; font-size: 13px; color: var(--muted); }
+    .result pre { margin: 6px 0 0; font-family: var(--mono); font-size: 12.5px; color: var(--ink-2); white-space: pre-wrap; word-break: break-all; }
+    .spinner { display: inline-block; width: 11px; height: 11px; border: 2px solid var(--rule-2); border-top-color: var(--ink); border-radius: 50%; animation: spin 0.8s linear infinite; margin-right: 4px; vertical-align: -1px; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    .demo-hint { display: flex; gap: 10px; align-items: center; font-size: 13.5px; color: var(--muted); background: var(--card); border: 1px dashed var(--border-hi); border-radius: 10px; padding: 12px 14px; margin-bottom: 18px; }
-
-    /* POLICY + ACTIVITY */
-    .split { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 18px; }
-    @media (max-width: 940px) { .split { grid-template-columns: 1fr; } }
-    .kv { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
-    .kv:last-child { border-bottom: none; }
+    /* vault state */
+    .two { display: grid; grid-template-columns: 1fr 1.2fr; gap: 48px; }
+    @media (max-width: 880px) { .two { grid-template-columns: 1fr; gap: 32px; } }
+    h4 { font-size: 13.5px; font-weight: 600; color: var(--muted); margin: 0 0 6px; padding-bottom: 8px; border-bottom: 2px solid var(--ink); }
+    .kv { display: flex; justify-content: space-between; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--rule); font-size: 14.5px; }
     .kv .k { color: var(--muted); }
-    .kv .v { font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
-    .copy { background: transparent; border: 1px solid var(--border-hi); color: var(--dim); border-radius: 6px; padding: 2px 7px; font-size: 11px; cursor: pointer; font-family: inherit; }
-    .copy:hover { color: var(--text); border-color: var(--accent); }
-    .card-title { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .kv .v { display: inline-flex; gap: 8px; align-items: center; }
+    .copy { font-family: var(--sans); font-size: 12px; background: none; border: 1px solid var(--rule-2); border-radius: 3px; padding: 0 6px; color: var(--muted); cursor: pointer; }
+    .copy:hover { color: var(--ink); border-color: var(--ink); }
+    ul.timeline { list-style: none; margin: 0; padding: 0; }
+    .tl-item { display: grid; grid-template-columns: 52px 1fr auto; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--rule); align-items: baseline; font-size: 14.5px; }
+    .tl-icon { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+    .tl-icon.new { color: var(--ok); }
+    .tl-sub { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    .tl-link { font-size: 13.5px; white-space: nowrap; }
 
-    .timeline { list-style: none; margin: 0; padding: 0; }
-    .tl-item { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--border); }
-    .tl-item:last-child { border-bottom: none; }
-    .tl-icon { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: var(--bg-2); border: 1px solid var(--border-hi); font-size: 15px; }
-    .tl-icon.pq { color: var(--accent-2); border-color: rgba(129,140,248,0.35); }
-    .tl-icon.pay { color: var(--green); border-color: rgba(34,197,94,0.35); }
-    .tl-icon.fund { color: var(--accent); border-color: rgba(56,189,248,0.35); }
-    .tl-icon.new { color: var(--amber); border-color: rgba(251,191,36,0.45); }
-    .tl-label { font-size: 14px; font-weight: 500; }
-    .tl-sub { font-size: 12px; color: var(--dim); font-family: var(--mono); }
-    .tl-link { font-size: 12.5px; white-space: nowrap; }
+    /* developers */
+    .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--rule); margin-bottom: 0; }
+    .tab { font-family: var(--sans); font-size: 14px; background: none; border: none; border-bottom: 2px solid transparent; padding: 8px 14px 9px; margin-bottom: -1px; color: var(--muted); cursor: pointer; }
+    .tab.active { color: var(--ink); border-bottom-color: var(--ink); font-weight: 500; }
+    pre.code { margin: 0; padding: 18px 20px; background: #fff; border: 1px solid var(--rule); border-top: none; font-family: var(--mono); font-size: 13px; line-height: 1.65; overflow-x: auto; color: var(--ink-2); }
+    .c-k { color: #1b1b1b; font-weight: 500; } .c-s { color: #1e6b45; } .c-c { color: #8a857a; } .c-f { color: #1d4f91; }
+    .lab { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--rule); }
+    .lab p { color: var(--ink-2); font-size: 15px; margin: 0 0 12px; max-width: 42em; }
+    .lab .result { margin-top: 14px; }
 
-    /* DEV */
-    .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
-    .tab { background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 8px; padding: 7px 12px; font-size: 13px; cursor: pointer; font-family: inherit; font-weight: 600; }
-    .tab.active { background: var(--card-hi); color: var(--text); border-color: var(--border-hi); }
-    pre.code {
-      margin: 0; padding: 18px; border-radius: 12px; background: #070c16; border: 1px solid var(--border);
-      font-family: var(--mono); font-size: 13px; line-height: 1.6; overflow-x: auto; color: #c8d3e6;
-    }
-    .c-k { color: #c792ea; } .c-s { color: #a5d6a7; } .c-c { color: #5d6c86; } .c-f { color: #82aaff; }
-    .pq-lab { margin-top: 18px; }
+    /* note */
+    .note { max-width: 40em; }
+    .note p { font-family: var(--serif); font-size: 19px; line-height: 1.6; color: var(--ink-2); margin: 0 0 16px; }
+    .note .by { font-family: var(--sans); font-size: 14.5px; color: var(--muted); }
+    .faq { margin-top: 48px; max-width: 46em; }
+    .faq details { border-top: 1px solid var(--rule); padding: 14px 0; }
+    .faq details:last-child { border-bottom: 1px solid var(--rule); }
+    .faq summary { cursor: pointer; font-weight: 600; font-size: 16px; }
+    .faq p { color: var(--ink-2); margin: 8px 0 0; font-size: 15px; }
 
-    /* NOTE + FAQ */
-    .note {
-      display: grid; grid-template-columns: 56px 1fr; gap: 18px; align-items: start;
-      background: linear-gradient(180deg, var(--card-hi), var(--card)); border: 1px solid var(--border-hi); border-radius: 18px; padding: 26px;
-    }
-    .avatar { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 20px; background: linear-gradient(135deg, #38bdf8, #22c55e); color: #04121f; }
-    .note p { margin: 0 0 10px; color: #c3cee0; font-size: 15px; }
-    .note .sig { color: var(--muted); font-size: 13.5px; margin: 0; }
-    .faq { display: grid; gap: 10px; }
-    .faq details { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; }
-    .faq summary { cursor: pointer; font-weight: 600; font-size: 15px; list-style: none; display: flex; justify-content: space-between; }
-    .faq summary::after { content: '+'; color: var(--dim); font-weight: 700; }
-    .faq details[open] summary::after { content: '-'; }
-    .faq details p { color: var(--muted); margin: 10px 0 0; font-size: 14.5px; }
-
-    footer { padding: 36px 0 48px; color: var(--dim); font-size: 13.5px; }
-    .foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; }
-    .foot-links { display: flex; gap: 18px; flex-wrap: wrap; }
+    footer { padding: 32px 0 48px; font-size: 14px; color: var(--muted); }
+    footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    footer a { color: var(--muted); margin-left: 18px; }
+    footer a:first-child { margin-left: 0; }
   </style>
 </head>
 <body>
 
-  <nav>
-    <div class="container nav-inner">
-      <a class="brand" href="#">
-        <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="#38bdf8" stroke-width="2.5"/><path d="M16 7l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10v-5z" fill="#22c55e"/></svg>
-        OrbitGuard
-      </a>
-      <div class="nav-links">
-        <a href="#problem">Why</a>
+  <div class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="#">OrbitGuard</a>
+      <nav>
+        <a href="#problem">Problem</a>
         <a href="#how">How it works</a>
-        <a href="#demo">Live demo</a>
-        <a href="#vault">Vault state</a>
-        <a href="#developers">Developers</a>
+        <a href="#demo">Demo</a>
+        <a href="#vault">Vault</a>
+        <a href="#developers">Code</a>
         <a href="https://github.com/xoqoniy/orbitguard" target="_blank" rel="noreferrer">GitHub</a>
-      </div>
-      <span class="net-pill"><span class="dot" id="netDot"></span><span id="netText">Connecting to Testnet</span></span>
+      </nav>
+      <span class="net"><span class="dot" id="netDot"></span><span id="netText">connecting</span></span>
     </div>
-  </nav>
+  </div>
 
-  <!-- HERO -->
   <header class="hero">
-    <div class="container hero-grid">
+    <div class="wrap hero-grid">
       <div>
-        <span class="eyebrow">Built for Stellar Protocol 30 &middot; Live on Testnet</span>
-        <h1 class="hero-title">Give your AI agent a <span class="grad">budget</span>, not your keys.</h1>
-        <p class="hero-sub">
-          OrbitGuard is a Soroban vault that splits control in two. <b>You</b> keep a quantum-safe ML-DSA-44 owner key.
-          <b>Your agent</b> gets a small allowance it can spend on its own, with per-payment caps, a 24h budget and a merchant allowlist that the contract itself enforces.
+        <p class="tagline">Stellar Hacks: Full Orbit &middot; Soroban &middot; Protocol 30</p>
+        <h1>Give your AI agent a budget, not your keys.</h1>
+        <p class="lede">
+          OrbitGuard is a Soroban vault with two keys. The owner signs with ML-DSA-44, the post-quantum scheme Stellar now verifies natively.
+          The agent gets a normal key and a small allowance: a cap per payment, a 24 hour budget and a list of merchants it may pay. The contract enforces all of it.
         </p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="#demo">Try the live demo &rarr;</a>
-          <a class="btn btn-ghost" href="https://github.com/xoqoniy/orbitguard" target="_blank" rel="noreferrer">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-            View source
-          </a>
-          <a class="btn btn-ghost" href="https://stellar.expert/explorer/testnet/contract/CC32WT7L55WGLJFHN6A3L3U5AZVPOG34L4VNNBJL6TGKGVEVLQ73M4PW" target="_blank" rel="noreferrer">Contract on Stellar Expert</a>
+        <div class="actions">
+          <a class="btn" href="#demo">Try the demo</a>
+          <a class="btn line" href="https://github.com/xoqoniy/orbitguard" target="_blank" rel="noreferrer">Source on GitHub</a>
+          <a href="https://stellar.expert/explorer/testnet/contract/CC32WT7L55WGLJFHN6A3L3U5AZVPOG34L4VNNBJL6TGKGVEVLQ73M4PW" target="_blank" rel="noreferrer">Contract on Stellar Expert</a>
         </div>
-
-        <div class="hero-stats">
-          <div class="hero-stat"><div class="n">Protocol 30</div><div class="l">native ml_dsa_44_verify</div></div>
-          <div class="hero-stat"><div class="n">16.2 KB</div><div class="l">optimized Wasm</div></div>
-          <div class="hero-stat"><div class="n">10 / 10</div><div class="l">Rust tests passing</div></div>
-          <div class="hero-stat"><div class="n" id="statTxs">9</div><div class="l">verified Testnet txs</div></div>
+        <div class="facts">
+          <span><b>16.2 KB</b> Wasm</span>
+          <span><b>10</b> Rust tests, all passing</span>
+          <span><b id="statTxs">9</b> Testnet transactions</span>
+          <span>native <code>ml_dsa_44_verify</code></span>
         </div>
       </div>
 
-      <div class="vault-card" aria-live="polite">
-        <div class="vault-head">
-          <div class="vault-title">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg>
-            Live vault balance
-          </div>
-          <span class="status-tag" id="pauseTag">Loading</span>
+      <div class="panel" aria-live="polite">
+        <div class="panel-head"><span>Vault on Testnet</span><span class="tag" id="pauseTag">loading</span></div>
+        <div class="panel-body">
+          <div class="bal" id="vaultBal">&nbsp;<small>XLM</small></div>
+          <div class="bal-sub" id="vaultMeta">Reading from soroban-testnet.stellar.org</div>
+          <div class="meter"><div id="budgetBar"></div></div>
+          <div class="meter-row"><span>Agent budget left today</span><b id="remBudget">-</b></div>
+          <div class="meter-row" style="margin-top:2px;"><span id="budgetMeta"></span><span id="budgetPct"></span></div>
+          <dl class="lines">
+            <div><dt>Max per payment</dt><dd id="perTxCap">-</dd></div>
+            <div><dt>Daily limit</dt><dd id="dailyCap">-</dd></div>
+            <div><dt>Approved merchants</dt><dd id="merchantStatus">-</dd></div>
+            <div><dt>Allowance expires</dt><dd id="policyExp">-</dd></div>
+          </dl>
         </div>
-        <div class="vault-balance" id="vaultBal">...<small>XLM</small></div>
-        <div class="vault-meta" id="vaultMeta">Reading from soroban-testnet.stellar.org</div>
-
-        <div class="budget">
-          <div class="budget-row"><span>Agent budget left today</span><b id="remBudget">...</b></div>
-          <div class="bar"><div id="budgetBar"></div></div>
-          <div class="budget-row"><span id="budgetMeta">-</span><span id="budgetPct"></span></div>
-        </div>
-
-        <div class="rules">
-          <div class="rule"><div class="k">Max per payment</div><div class="v" id="perTxCap">-</div></div>
-          <div class="rule"><div class="k">Daily limit</div><div class="v" id="dailyCap">-</div></div>
-          <div class="rule"><div class="k">Allowlisted merchant</div><div class="v" id="merchantStatus">-</div></div>
-          <div class="rule"><div class="k">Policy expires</div><div class="v" id="policyExp">-</div></div>
-        </div>
-        <div class="vault-foot">
-          <span id="ledgerSeq">Ledger -</span>
-          <a href="#" id="refreshBtn">Refresh</a>
-        </div>
+        <div class="panel-foot"><span id="ledgerSeq">ledger -</span><a href="#" id="refreshBtn">refresh</a></div>
       </div>
     </div>
   </header>
 
-  <!-- PROBLEM -->
   <section id="problem">
-    <div class="container">
-      <div class="section-head">
-        <div class="kicker">The problem</div>
-        <h2>AI agents are getting wallets. Most of them get the whole wallet.</h2>
-        <p class="lead">Every agent demo I looked at handed the bot a raw private key. That works until it does not.</p>
-      </div>
-      <div class="grid-3">
-        <div class="card">
-          <div class="icon red"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg></div>
-          <h3>One prompt injection drains it</h3>
-          <p>If the agent holds the key, anyone who can steer the agent can steer the money. There is no limit between "buy one API call" and "send everything".</p>
+    <div class="wrap">
+      <div class="sec-num">01</div>
+      <h2>Agents are getting wallets. Most get the whole wallet.</h2>
+      <p class="intro">Nearly every agent payment demo I tried handed the bot a raw private key. That is fine until someone talks the agent into something.</p>
+      <div class="cols">
+        <div>
+          <h3>One bad prompt can empty it</h3>
+          <p>If the agent holds the key, whoever can steer the agent can steer the money. Nothing separates "pay for one API call" from "send everything".</p>
         </div>
-        <div class="card">
-          <div class="icon violet"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
-          <h3>Treasury keys live for years</h3>
-          <p>The owner key behind a treasury is long-lived. Ed25519 is fine today, but "harvest now, break later" is a real concern for keys that guard funds for a decade.</p>
+        <div>
+          <h3>Treasury keys outlive today's crypto</h3>
+          <p>An owner key may guard funds for ten years. Recording signatures now and breaking them later is a realistic plan for an attacker with time.</p>
         </div>
-        <div class="card">
-          <div class="icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M4.9 4.9l14.2 14.2"/></svg></div>
-          <h3>Multisig does not fit agents</h3>
-          <p>Asking a human to co-sign every 2 XLM inference call defeats the point of an autonomous agent. You need rules, not approvals.</p>
+        <div>
+          <h3>Multisig is the wrong shape</h3>
+          <p>Asking a person to co-sign every small inference payment defeats the point of an autonomous agent. It needs standing rules, not approvals.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- HOW -->
   <section id="how">
-    <div class="container">
-      <div class="section-head">
-        <div class="kicker">How it works</div>
-        <h2>Two keys, two jobs, one contract.</h2>
-        <p class="lead">The owner sets the rules with a post-quantum signature. The agent spends inside those rules with a normal fast key. The contract checks both on every call.</p>
-      </div>
-      <div class="flow">
-        <div class="flow-node">
-          <div class="who">Owner</div>
-          <h3>ML-DSA-44 key (FIPS 204)</h3>
-          <ul>
-            <li>Sets caps, daily budget, expiry</li>
-            <li>Adds or removes merchants</li>
-            <li>Freezes the vault in one tx</li>
-            <li>Withdraws and rotates its own key</li>
-          </ul>
-        </div>
-        <div class="flow-arrow"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
-        <div class="flow-node center">
-          <div class="who">OrbitGuard contract</div>
-          <h3>Soroban, Protocol 30</h3>
-          <ul>
-            <li>Verifies owner sigs with native <code>ml_dsa_44_verify</code></li>
-            <li>Nonce + contract address in every signed payload, so no replays</li>
-            <li>Rolling 24h window, per-tx cap, allowlist, pause, expiry</li>
-            <li>Structured errors the agent can read and react to</li>
-          </ul>
-        </div>
-        <div class="flow-arrow"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></div>
-        <div class="flow-node">
-          <div class="who">AI agent</div>
-          <h3>Ed25519 session key</h3>
-          <ul>
-            <li>Calls <code>agent_pay</code> on its own</li>
-            <li>Only to allowlisted merchants</li>
-            <li>Never sees the owner key</li>
-            <li>Can be cut off instantly</li>
-          </ul>
-        </div>
-      </div>
+    <div class="wrap">
+      <div class="sec-num">02</div>
+      <h2>Two keys, two jobs, one contract.</h2>
+      <p class="intro">The owner only signs when the rules change. The agent spends on its own inside those rules. Every call is checked on-chain.</p>
+      <table class="how">
+        <thead><tr><th>Who</th><th>Key</th><th>What it can do</th></tr></thead>
+        <tbody>
+          <tr><td>Owner</td><td>ML-DSA-44 (FIPS 204), 1,312 byte public key</td><td>Set the agent's caps and expiry, add or remove merchants, freeze the vault, withdraw, rotate its own key.</td></tr>
+          <tr><td>Contract</td><td>none</td><td>Checks owner signatures with Protocol 30's <code>ml_dsa_44_verify</code>. Each signed message includes the contract address and a nonce, so a signature works exactly once. Tracks a rolling 24 hour window per agent.</td></tr>
+          <tr><td>Agent</td><td>Ed25519</td><td>Calls <code>agent_pay</code> to an approved merchant, within its limits. Never sees the owner key and can be switched off with one owner transaction.</td></tr>
+        </tbody>
+      </table>
     </div>
   </section>
 
-  <!-- DEMO -->
   <section id="demo">
-    <div class="container">
-      <div class="section-head">
-        <div class="kicker">Live demo</div>
-        <h2>Try to break it.</h2>
-        <p class="lead">Each scenario runs against the real contract on Stellar Testnet. No wallet, no install. The agent below has a 25 XLM per-payment cap and a 60 XLM daily budget.</p>
+    <div class="wrap">
+      <div class="sec-num">03</div>
+      <h2>Try to break it.</h2>
+      <p class="intro">These run against the deployed contract on Testnet. No wallet needed. The agent here may spend 25 XLM per payment and 60 XLM per day.</p>
+      <p class="demo-note">The first four use Soroban's <code>simulateTransaction</code>: the contract really executes, but nothing is committed. The fifth sends an actual transaction.</p>
+
+      <div class="scenario" id="sc1">
+        <div class="n">1</div>
+        <div>
+          <h3>The agent pays for GPU time</h3>
+          <p>A normal job. Small amount, approved merchant.</p>
+          <div class="expect">Should be allowed.</div>
+        </div>
+        <div class="ctl"><input id="sc1Amount" type="number" min="1" step="1" value="10" aria-label="Amount in XLM" /><span>XLM</span><button class="btn" id="sc1Btn">Run</button></div>
+        <div class="result" id="sc1Res"></div>
       </div>
 
-      <div class="demo-hint">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-        <span>Scenarios 1 to 4 use Soroban <code>simulateTransaction</code>, so the contract runs for real but nothing moves. Scenario 5 sends an actual transaction you can open on Stellar Expert.</span>
+      <div class="scenario" id="sc2">
+        <div class="n">2</div>
+        <div>
+          <h3>A prompt-injected agent tries to send 30 XLM</h3>
+          <p>Someone convinces the agent to pay more than it is allowed in one go.</p>
+          <div class="expect">Should be refused by the per-payment cap.</div>
+        </div>
+        <div class="ctl"><button class="btn line" id="sc2Btn">Run</button></div>
+        <div class="result" id="sc2Res"></div>
       </div>
 
-      <div class="demo-grid">
-        <div class="scenario" id="sc1">
-          <div class="scenario-top">
-            <div class="step-num">1</div>
-            <div>
-              <h3>Agent pays for GPU time</h3>
-              <p>A normal job: the agent pays an approved merchant a small amount.</p>
-              <span class="expect ok">Expected: allowed</span>
-            </div>
-          </div>
-          <div class="scenario-actions">
-            <input id="sc1Amount" type="number" min="1" step="1" value="10" aria-label="Amount in XLM" />
-            <span style="color:var(--muted); font-size:13px;">XLM</span>
-            <button class="btn btn-primary btn-sm" id="sc1Btn">Run payment</button>
-          </div>
-          <div class="result" id="sc1Res"></div>
+      <div class="scenario" id="sc3">
+        <div class="n">3</div>
+        <div>
+          <h3>The agent pays an address nobody approved</h3>
+          <p>A freshly generated address, standing in for a phishing link or a hallucinated payee.</p>
+          <div class="expect">Should be refused by the allowlist.</div>
         </div>
+        <div class="ctl"><button class="btn line" id="sc3Btn">Run</button></div>
+        <div class="result" id="sc3Res"></div>
+      </div>
 
-        <div class="scenario" id="sc2">
-          <div class="scenario-top">
-            <div class="step-num">2</div>
-            <div>
-              <h3>Prompt-injected agent tries 30 XLM</h3>
-              <p>Someone tricks the agent into sending more than it is allowed per payment.</p>
-              <span class="expect block">Expected: blocked by per-tx cap</span>
-            </div>
-          </div>
-          <div class="scenario-actions">
-            <button class="btn btn-ghost btn-sm" id="sc2Btn">Run attack</button>
-          </div>
-          <div class="result" id="sc2Res"></div>
+      <div class="scenario" id="sc4">
+        <div class="n">4</div>
+        <div>
+          <h3>Someone forges the owner's signature</h3>
+          <p>Tries to freeze the vault using 2,420 random bytes in place of a real ML-DSA-44 signature.</p>
+          <div class="expect">Should be rejected by the network itself.</div>
         </div>
+        <div class="ctl"><button class="btn line" id="sc4Btn">Run</button></div>
+        <div class="result" id="sc4Res"></div>
+      </div>
 
-        <div class="scenario" id="sc3">
-          <div class="scenario-top">
-            <div class="step-num">3</div>
-            <div>
-              <h3>Agent pays an unknown address</h3>
-              <p>A fresh random address the owner never approved. Think phishing link or a hallucinated payee.</p>
-              <span class="expect block">Expected: blocked by allowlist</span>
-            </div>
-          </div>
-          <div class="scenario-actions">
-            <button class="btn btn-ghost btn-sm" id="sc3Btn">Run attack</button>
-          </div>
-          <div class="result" id="sc3Res"></div>
+      <div class="scenario" id="sc5">
+        <div class="n">5</div>
+        <div>
+          <h3>Put 10 real Testnet XLM into the vault</h3>
+          <p>Your browser makes a throwaway account, gets it funded by Friendbot, and transfers 10 XLM to the vault. The balance at the top updates when it lands. About 15 seconds.</p>
+          <div class="expect">Should confirm on-chain, with a link you can check.</div>
         </div>
-
-        <div class="scenario" id="sc4">
-          <div class="scenario-top">
-            <div class="step-num">4</div>
-            <div>
-              <h3>Attacker forges the owner signature</h3>
-              <p>Tries to freeze the vault with a random 2,420-byte signature instead of the real ML-DSA-44 one.</p>
-              <span class="expect block">Expected: rejected by Protocol 30 host</span>
-            </div>
-          </div>
-          <div class="scenario-actions">
-            <button class="btn btn-ghost btn-sm" id="sc4Btn">Run attack</button>
-          </div>
-          <div class="result" id="sc4Res"></div>
-        </div>
-
-        <div class="scenario" id="sc5" style="grid-column: 1 / -1;">
-          <div class="scenario-top">
-            <div class="step-num">5</div>
-            <div>
-              <h3>Send real Testnet XLM into the vault</h3>
-              <p>Creates a throwaway Testnet account in your browser, funds it with Friendbot, and transfers 10 XLM into the vault through the native XLM SAC. Watch the balance at the top go up. Takes about 15 seconds.</p>
-              <span class="expect ok">Expected: confirmed on-chain</span>
-            </div>
-          </div>
-          <div class="scenario-actions">
-            <button class="btn btn-primary btn-sm" id="sc5Btn">Send 10 Testnet XLM</button>
-          </div>
-          <div class="result" id="sc5Res"></div>
-        </div>
+        <div class="ctl"><button class="btn" id="sc5Btn">Send</button></div>
+        <div class="result" id="sc5Res"></div>
       </div>
     </div>
   </section>
 
-  <!-- VAULT STATE -->
   <section id="vault">
-    <div class="container">
-      <div class="section-head">
-        <div class="kicker">Vault state</div>
-        <h2>Everything here is read live from the chain.</h2>
-        <p class="lead">Addresses link to Stellar Expert so you can check every number yourself.</p>
-      </div>
-      <div class="split">
-        <div class="card">
-          <div class="card-title">On-chain config</div>
+    <div class="wrap">
+      <div class="sec-num">04</div>
+      <h2>Live state, straight from the chain.</h2>
+      <p class="intro">Every address links to Stellar Expert, so none of this has to be taken on trust.</p>
+      <div class="two">
+        <div>
+          <h4>Configuration</h4>
           <div class="kv"><span class="k">Contract</span><span class="v" id="contractLink">-</span></div>
           <div class="kv"><span class="k">Agent</span><span class="v" id="agentAddr">-</span></div>
           <div class="kv"><span class="k">Approved merchant</span><span class="v" id="merchantAddr">-</span></div>
-          <div class="kv"><span class="k">Token (native XLM SAC)</span><span class="v" id="tokenAddr">-</span></div>
-          <div class="kv"><span class="k">Owner key</span><span class="v mono" id="pqKeyLine">ML-DSA-44</span></div>
-          <div class="kv"><span class="k">Replay nonce</span><span class="v" id="pqNonce">-</span></div>
-          <div class="kv"><span class="k">Agent payments so far</span><span class="v" id="txCount">-</span></div>
-          <div class="kv"><span class="k">Total spent by agent</span><span class="v" id="totalSpent">-</span></div>
+          <div class="kv"><span class="k">Token (XLM SAC)</span><span class="v" id="tokenAddr">-</span></div>
+          <div class="kv"><span class="k">Owner key</span><span class="v mono" id="pqKeyLine">-</span></div>
+          <div class="kv"><span class="k">Nonce</span><span class="v mono" id="pqNonce">-</span></div>
+          <div class="kv"><span class="k">Agent payments</span><span class="v mono" id="txCount">-</span></div>
+          <div class="kv"><span class="k">Spent by agent</span><span class="v mono" id="totalSpent">-</span></div>
         </div>
-        <div class="card">
-          <div class="card-title"><span>Activity</span><span style="font-weight:500; text-transform:none; letter-spacing:0; color:var(--dim);">newest first</span></div>
+        <div>
+          <h4>Transactions, newest first</h4>
           <ul class="timeline" id="timeline"></ul>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- DEVELOPERS -->
   <section id="developers">
-    <div class="container">
-      <div class="section-head">
-        <div class="kicker">For developers</div>
-        <h2>Drop it into your agent in a few lines.</h2>
-        <p class="lead">The SDK wraps <code>agent_pay</code> and turns contract errors into names your agent can reason about. The tool schema plugs into OpenAI function calling, Anthropic tool use or an MCP server.</p>
-      </div>
+    <div class="wrap">
+      <div class="sec-num">05</div>
+      <h2>Using it from an agent.</h2>
+      <p class="intro">The SDK wraps <code>agent_pay</code> and turns contract error codes into names, so the agent can tell its user "I hit my daily limit" instead of retrying. The tool schema works with OpenAI or Anthropic tool calling and MCP.</p>
       <div class="tabs" role="tablist">
-        <button class="tab active" data-tab="js">Agent SDK (JS)</button>
-        <button class="tab" data-tab="tool">LLM tool schema</button>
-        <button class="tab" data-tab="rust">Contract (Rust)</button>
+        <button class="tab active" data-tab="js">sdk/orbitguard-agent.mjs</button>
+        <button class="tab" data-tab="tool">tool schema</button>
+        <button class="tab" data-tab="rust">contract (lib.rs)</button>
       </div>
       <pre class="code" id="code-js"><span class="c-k">import</span> { OrbitGuardAgentClient } <span class="c-k">from</span> <span class="c-s">'./sdk/orbitguard-agent.mjs'</span>;
 
@@ -558,8 +387,7 @@
 });
 
 <span class="c-k">if</span> (!res.ok) {
-  <span class="c-c">// e.g. { code: 9, name: 'ExceedsPerTxLimit' }</span>
-  <span class="c-c">// the agent can tell the user it hit its cap instead of retrying blindly</span>
+  <span class="c-c">// res.error -> { code: 9, name: 'ExceedsPerTxLimit' }</span>
 }</pre>
       <pre class="code" id="code-tool" style="display:none;">{
   <span class="c-s">"name"</span>: <span class="c-s">"orbitguard_pay"</span>,
@@ -567,16 +395,14 @@
   <span class="c-s">"parameters"</span>: {
     <span class="c-s">"type"</span>: <span class="c-s">"object"</span>,
     <span class="c-s">"properties"</span>: {
-      <span class="c-s">"merchant"</span>:  { <span class="c-s">"type"</span>: <span class="c-s">"string"</span>, <span class="c-s">"description"</span>: <span class="c-s">"Allowlisted Stellar G... address"</span> },
+      <span class="c-s">"merchant"</span>:  { <span class="c-s">"type"</span>: <span class="c-s">"string"</span> },
       <span class="c-s">"amountXlm"</span>: { <span class="c-s">"type"</span>: <span class="c-s">"number"</span> },
       <span class="c-s">"memo"</span>:      { <span class="c-s">"type"</span>: <span class="c-s">"string"</span> }
     },
     <span class="c-s">"required"</span>: [<span class="c-s">"merchant"</span>, <span class="c-s">"amountXlm"</span>, <span class="c-s">"memo"</span>]
   }
 }</pre>
-      <pre class="code" id="code-rust" style="display:none;"><span class="c-c">// contracts/orbitguard/src/lib.rs</span>
-
-<span class="c-c">// Owner path: every privileged call builds</span>
+      <pre class="code" id="code-rust" style="display:none;"><span class="c-c">// Owner path. Each privileged call builds</span>
 <span class="c-c">// "ORBITGUARD:v1:{contract}:{ACTION}:" + nonce + args, then:</span>
 <span class="c-k">fn</span> <span class="c-f">verify_pq_owner</span>(env: &amp;Env, public_key: &amp;BytesN&lt;<span class="c-s">1312</span>&gt;, message: &amp;Bytes, signature: &amp;BytesN&lt;<span class="c-s">2420</span>&gt;) {
     <span class="c-k">let</span> context = Bytes::<span class="c-f">from_slice</span>(env, ML_DSA_CONTEXT);
@@ -584,7 +410,7 @@
         .<span class="c-f">ml_dsa_44_verify</span>(public_key, message, signature, &amp;context);
 }
 
-<span class="c-c">// Agent path (agent_pay), in order:</span>
+<span class="c-c">// Agent path (agent_pay), in this order:</span>
 agent.<span class="c-f">require_auth</span>();
 <span class="c-k">if</span> config.paused { <span class="c-k">return</span> Err(OrbitError::VaultPaused); }
 <span class="c-k">if</span> !allowed { <span class="c-k">return</span> Err(OrbitError::MerchantNotAllowed); }
@@ -593,63 +419,53 @@ agent.<span class="c-f">require_auth</span>();
 <span class="c-k">if</span> amount &gt; policy.max_per_tx { <span class="c-k">return</span> Err(OrbitError::ExceedsPerTxLimit); }
 <span class="c-c">// then the rolling 24h window resets or checks daily_limit</span></pre>
 
-      <div class="card pq-lab">
-        <div class="card-title">Check the crypto yourself</div>
-        <p style="color:var(--muted); margin:0 0 12px; font-size:14.5px;">Runs ML-DSA-44 key generation, signing with the <code>orbitguard:v1</code> context, verification and a 1-bit tamper test, right here in your browser.</p>
-        <button class="btn btn-ghost btn-sm" id="pqBenchBtn">Run ML-DSA-44 sign and tamper test</button>
+      <div class="lab">
+        <p>You can also check the signature scheme in your browser: generate an ML-DSA-44 key, sign a message with the <code>orbitguard:v1</code> context, verify it, then flip one bit and verify again.</p>
+        <button class="btn line" id="pqBenchBtn">Run the signature check</button>
         <div class="result" id="pqRes"></div>
       </div>
     </div>
   </section>
 
-  <!-- NOTE + FAQ -->
   <section id="about">
-    <div class="container" style="display:grid; gap:36px;">
+    <div class="wrap">
+      <div class="sec-num">06</div>
+      <h2>Why I built it.</h2>
       <div class="note">
-        <div class="avatar">SA</div>
-        <div>
-          <p>I started this after reading the Protocol 30 notes and seeing that ML-DSA verification was now a host function. At the same time every agent payments demo I tried just gave the bot a private key. Those two things felt like they belonged together: keep the long-lived key post-quantum, and give the agent something much smaller that it can lose without hurting anyone.</p>
-          <p>The hardest part was getting the signed payload byte-for-byte identical between the Rust contract and the JS signer. Nonce encoding and the context string both had to match exactly or <code>ml_dsa_44_verify</code> just fails. The tests in <code>test.rs</code> sign with real ML-DSA-44 keys for that reason.</p>
-          <p class="sig">Safarmurod Ashurov &middot; CS student, Hungary &middot; <a href="https://github.com/xoqoniy" target="_blank" rel="noreferrer">@xoqoniy</a></p>
-        </div>
+        <p>I was reading the Protocol 30 notes and saw that ML-DSA verification had become a host function. The same week, every agent payments demo I tried just gave the bot a private key. The two ideas fit: keep the long-lived key post-quantum, and give the agent something small enough that losing it does not hurt.</p>
+        <p>The hardest part was getting the signed message byte-for-byte identical in Rust and in JavaScript. The nonce encoding and the context string both have to match exactly, or <code>ml_dsa_44_verify</code> just fails without telling you why. That is why the tests in <code>test.rs</code> sign with real ML-DSA-44 keys rather than mocks.</p>
+        <div class="by">Safarmurod Ashurov, CS student in Hungary &middot; <a href="https://github.com/xoqoniy" target="_blank" rel="noreferrer">github.com/xoqoniy</a></div>
       </div>
 
-      <div>
-        <div class="section-head" style="margin-bottom:18px;">
-          <div class="kicker">Honest notes</div>
-          <h2 style="font-size:26px;">What is real and what is not yet</h2>
-        </div>
-        <div class="faq">
-          <details open>
-            <summary>Is this actually on-chain or mocked?</summary>
-            <p>Real. The contract is deployed on Stellar Testnet (Protocol 30). Every number on this page comes from Soroban RPC, and every transaction in the activity list links to Stellar Expert. Scenarios 1 to 4 use simulation so judges can try attacks without spending; scenario 5 submits a real transaction.</p>
-          </details>
-          <details>
-            <summary>Why does the owner sign on a server and not in a wallet?</summary>
-            <p>No browser wallet exposes ML-DSA-44 signing yet. For the demo the owner key is held by the local Node server (<code>npm run dev</code> with <code>.env.local</code>). The contract does not care where the signature comes from, so a hardware or wallet signer can be swapped in once one exists.</p>
-          </details>
-          <details>
-            <summary>Why not just use Stellar multisig?</summary>
-            <p>Multisig asks for approvals per transaction. Agents need standing rules: how much, to whom, until when. OrbitGuard turns those rules into contract state, so the agent can act alone inside them and the owner only signs when the rules change.</p>
-          </details>
-          <details>
-            <summary>What would come next?</summary>
-            <p>Multi-agent vaults with separate budgets, USDC as the default asset, a per-merchant cap, and an x402-style payment flow where a merchant API can check the vault policy before serving a request.</p>
-          </details>
-        </div>
+      <div class="faq">
+        <details open>
+          <summary>Is it really on-chain?</summary>
+          <p>Yes. The contract is deployed on Stellar Testnet under Protocol 30. The numbers on this page come from Soroban RPC and every transaction links to Stellar Expert. Scenarios 1 to 4 are simulations so anyone can try attacks for free; scenario 5 is a real transaction.</p>
+        </details>
+        <details>
+          <summary>Why does the owner sign on a server instead of in a wallet?</summary>
+          <p>No browser wallet supports ML-DSA-44 yet. For the demo the owner key sits with the local Node server (<code>npm run dev</code> with <code>.env.local</code>). The contract only checks the signature, so a wallet or hardware signer can replace the server once one exists.</p>
+        </details>
+        <details>
+          <summary>Why not plain Stellar multisig?</summary>
+          <p>Multisig approves transactions one at a time. An agent needs standing rules: how much, to whom, until when. OrbitGuard stores those rules in the contract, so the agent can act alone inside them.</p>
+        </details>
+        <details>
+          <summary>What is missing?</summary>
+          <p>Several agents per vault with separate budgets, USDC as the default asset, per-merchant caps, and an x402 style flow where a merchant API checks the vault policy before serving a request.</p>
+        </details>
       </div>
     </div>
   </section>
 
   <footer>
-    <div class="container foot">
-      <span>OrbitGuard &middot; built for Stellar Hacks: Full Orbit &middot; MIT licensed</span>
-      <div class="foot-links">
+    <div class="wrap">
+      <span>OrbitGuard, MIT licensed. Built for Stellar Hacks: Full Orbit.</span>
+      <span>
         <a href="https://github.com/xoqoniy/orbitguard" target="_blank" rel="noreferrer">GitHub</a>
-        <a href="https://github.com/xoqoniy/orbitguard/blob/main/contracts/orbitguard/src/lib.rs" target="_blank" rel="noreferrer">Contract source</a>
         <a href="https://github.com/xoqoniy/orbitguard/actions" target="_blank" rel="noreferrer">CI</a>
         <a href="https://stellar.expert/explorer/testnet/contract/CC32WT7L55WGLJFHN6A3L3U5AZVPOG34L4VNNBJL6TGKGVEVLQ73M4PW" target="_blank" rel="noreferrer">Stellar Expert</a>
-      </div>
+      </span>
     </div>
   </footer>
 
@@ -669,10 +485,10 @@ agent.<span class="c-f">require_auth</span>();
       3: ['VaultPaused', 'The owner has frozen the vault, so the agent cannot spend.'],
       4: ['InvalidAmount', 'Amounts must be greater than zero.'],
       5: ['InvalidLimit', 'The policy limits are not valid.'],
-      6: ['MerchantNotAllowed', 'This address is not on the owner\'s allowlist, so the contract refused to pay it.'],
+      6: ['MerchantNotAllowed', 'That address is not on the owner\'s allowlist, so the contract would not pay it.'],
       7: ['AgentNotAuthorized', 'This agent is not active on the vault.'],
       8: ['PolicyExpired', 'The agent\'s allowance has expired.'],
-      9: ['ExceedsPerTxLimit', 'The payment is bigger than the per-payment cap the owner set.'],
+      9: ['ExceedsPerTxLimit', 'The payment is larger than the per-payment cap the owner set.'],
       10: ['ExceedsDailyLimit', 'The agent has used up its budget for the last 24 hours.'],
       11: ['MathOverflow', 'Amount overflow.'],
     };
@@ -695,22 +511,22 @@ agent.<span class="c-f">require_auth</span>();
     function addrCell(id, addr, kind) {
       const path = kind === 'contract' ? 'contract' : 'account';
       const el = $(id);
-      el.innerHTML = `<a class="mono" href="${EXPLORER}/${path}/${addr}" target="_blank" rel="noreferrer" title="${addr}">${short(addr)}</a><button class="copy" type="button">Copy</button>`;
+      el.innerHTML = `<a class="mono" href="${EXPLORER}/${path}/${addr}" target="_blank" rel="noreferrer" title="${addr}">${short(addr)}</a><button class="copy" type="button">copy</button>`;
       el.querySelector('button').onclick = (e) => {
         navigator.clipboard.writeText(addr);
-        e.target.textContent = 'Copied';
-        setTimeout(() => (e.target.textContent = 'Copy'), 1200);
+        e.target.textContent = 'copied';
+        setTimeout(() => (e.target.textContent = 'copy'), 1200);
       };
     }
 
     function showResult(id, kind, title, body, details) {
       const el = $(id);
-      const icon = kind === 'ok' ? '&#10003;' : kind === 'block' ? '&#10005;' : '<span class="spinner"></span>';
+      const lead = kind === 'pending' ? '<span class="spinner"></span>' : '';
       el.className = `result show ${kind}`;
       el.innerHTML =
-        `<div class="result-title">${icon} ${title}</div>` +
+        `<div class="result-title">${lead}${title}</div>` +
         (body ? `<div class="result-body">${body}</div>` : '') +
-        (details ? `<details><summary>Technical details</summary><pre>${details}</pre></details>` : '');
+        (details ? `<details><summary>Details</summary><pre>${details}</pre></details>` : '');
       const sc = el.closest('.scenario');
       if (sc && kind !== 'pending') {
         sc.classList.remove('done-ok', 'done-block');
@@ -718,22 +534,23 @@ agent.<span class="c-f">require_auth</span>();
       }
     }
 
-    function iconFor(step) {
-      if (step === 'live_deposit') return ['new', '&#43;'];
-      if (step === 'agent_pay') return ['pay', '&#8599;'];
-      if (step === 'fund_vault') return ['fund', '&#8600;'];
-      if (step === 'deploy') return ['fund', '&#9881;'];
-      return ['pq', '&#9919;'];
+    function tagFor(step) {
+      if (step === 'live_deposit') return ['new', 'deposit'];
+      if (step === 'agent_pay') return ['', 'agent'];
+      if (step === 'fund_vault') return ['', 'fund'];
+      if (step === 'deploy') return ['', 'deploy'];
+      if (step === 'init') return ['', 'init'];
+      return ['', 'owner'];
     }
 
     function renderTimeline() {
       const items = [...activity].sort((a, b) => (Number(b.ledger) || 0) - (Number(a.ledger) || 0));
       $('timeline').innerHTML = items.map((t) => {
-        const [cls, ic] = iconFor(t.step);
+        const [cls, tag] = tagFor(t.step);
         return `<li class="tl-item">
-          <div class="tl-icon ${cls}">${ic}</div>
-          <div><div class="tl-label">${t.label}</div><div class="tl-sub">ledger #${t.ledger || '-'} &middot; ${t.hash.slice(0, 10)}...</div></div>
-          <a class="tl-link" href="${EXPLORER}/tx/${t.hash}" target="_blank" rel="noreferrer">View &rarr;</a>
+          <span class="tl-icon ${cls}">${tag}</span>
+          <div><div>${t.label}</div><div class="tl-sub">#${t.ledger || '-'} &middot; ${t.hash.slice(0, 12)}</div></div>
+          <a class="tl-link" href="${EXPLORER}/tx/${t.hash}" target="_blank" rel="noreferrer">view</a>
         </li>`;
       }).join('');
       $('statTxs').textContent = String(activity.length);
@@ -774,14 +591,14 @@ agent.<span class="c-f">require_auth</span>();
 
         currentNonce = BigInt(cfg?.nonce ?? 0);
         const paused = Boolean(cfg?.paused);
-        setNet('live', `Protocol ${latest.protocolVersion} Testnet`);
+        setNet('live', `testnet \u00b7 protocol ${latest.protocolVersion}`);
         const tag = $('pauseTag');
-        tag.textContent = paused ? 'Frozen' : 'Active';
-        tag.className = 'status-tag' + (paused ? ' paused' : '');
+        tag.textContent = paused ? 'frozen' : 'active';
+        tag.className = 'tag' + (paused ? ' paused' : '');
 
         $('vaultBal').innerHTML = `${fmt(balance)}<small>XLM</small>`;
-        $('vaultMeta').textContent = `Agent has spent ${fmt(cfg?.total_spent ?? 0)} XLM across ${cfg?.tx_count ?? 0} payment(s)`;
-        $('ledgerSeq').textContent = `Ledger #${latest.sequence}`;
+        $('vaultMeta').textContent = `The agent has spent ${fmt(cfg?.total_spent ?? 0)} XLM in ${cfg?.tx_count ?? 0} payment${Number(cfg?.tx_count) === 1 ? '' : 's'}.`;
+        $('ledgerSeq').textContent = `ledger ${latest.sequence}`;
 
         if (policy) {
           const spent = Number(fmt(policy.spent_in_window));
@@ -789,25 +606,25 @@ agent.<span class="c-f">require_auth</span>();
           const pct = Math.min(100, Math.round((spent / daily) * 100));
           $('remBudget').textContent = `${fmt(rem)} of ${fmt(policy.daily_limit)} XLM`;
           $('budgetBar').style.width = `${pct}%`;
-          $('budgetMeta').textContent = `${fmt(policy.spent_in_window)} XLM spent in this window`;
-          $('budgetPct').textContent = `${pct}% used`;
+          $('budgetMeta').textContent = `${fmt(policy.spent_in_window)} XLM used in this window`;
+          $('budgetPct').textContent = `${pct}%`;
           $('perTxCap').textContent = `${fmt(policy.max_per_tx)} XLM`;
           $('dailyCap').textContent = `${fmt(policy.daily_limit)} XLM`;
-          $('policyExp').textContent = new Date(Number(policy.expires_at) * 1000).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+          $('policyExp').textContent = new Date(Number(policy.expires_at) * 1000).toISOString().slice(0, 10);
         }
-        $('merchantStatus').textContent = allowed ? '1 approved' : 'none';
+        $('merchantStatus').textContent = allowed ? '1' : '0';
 
         addrCell('contractLink', dep.contractId, 'contract');
         addrCell('agentAddr', dep.agentPublic, 'account');
         addrCell('merchantAddr', dep.merchantPublic, 'account');
         addrCell('tokenAddr', String(cfg?.token || dep.tokenContractId), 'contract');
-        $('pqKeyLine').textContent = `ML-DSA-44 \u00b7 sha256:${dep.pqFingerprint}`;
+        $('pqKeyLine').textContent = `ML-DSA-44, sha256 ${dep.pqFingerprint}`;
         $('pqNonce').textContent = String(currentNonce);
         $('txCount').textContent = String(cfg?.tx_count ?? 0);
         $('totalSpent').textContent = `${fmt(cfg?.total_spent ?? 0)} XLM`;
         renderTimeline();
       } catch (err) {
-        setNet('err', 'RPC unreachable');
+        setNet('err', 'rpc unreachable');
         console.error(err);
       }
     }
@@ -816,12 +633,12 @@ agent.<span class="c-f">require_auth</span>();
       const m = /Error\(Contract,\s*#(\d+)\)/.exec(msg || '');
       if (!m) return null;
       const code = Number(m[1]);
-      return { code, name: (ERRORS[code] || ['ContractError'])[0], human: (ERRORS[code] || ['', 'Contract rejected the call.'])[1] };
+      return { code, name: (ERRORS[code] || ['ContractError'])[0], human: (ERRORS[code] || ['', 'The contract rejected the call.'])[1] };
     }
 
     async function simulatePay(resId, amountXlm, merchant, btn) {
       btn.disabled = true;
-      showResult(resId, 'pending', 'Running on Stellar Testnet...', `Simulating <code>agent_pay(${amountXlm} XLM)</code> against the live contract.`);
+      showResult(resId, 'pending', 'Running against Testnet', `Simulating <code>agent_pay</code> for ${amountXlm} XLM.`);
       try {
         const stroops = BigInt(Math.round(amountXlm * 1e7));
         const tx = new TransactionBuilder(new Account(dep.agentPublic, '0'), { fee: '100000', networkPassphrase: Networks.TESTNET })
@@ -837,13 +654,13 @@ agent.<span class="c-f">require_auth</span>();
         const sim = await server.simulateTransaction(tx);
         if (rpc.Api.isSimulationError(sim)) {
           const e = parseErr(sim.error);
-          showResult(resId, 'block', e ? `Blocked: ${e.name}` : 'Blocked by the contract', e ? e.human : 'The contract rejected the payment.',
-            `call:    agent_pay(${amountXlm} XLM)\nto:      ${merchant}\nresult:  ${e ? `Error(Contract, #${e.code}) ${e.name}` : sim.error}`);
+          showResult(resId, 'block', e ? `Refused: ${e.name}` : 'Refused by the contract', e ? e.human : 'The contract rejected the payment.',
+            `call    agent_pay(${amountXlm} XLM)\nto      ${merchant}\nresult  ${e ? `Error(Contract, #${e.code}) ${e.name}` : sim.error}`);
         } else {
           const ret = sim.result && sim.result.retval ? scValToNative(sim.result.retval) : null;
-          showResult(resId, 'ok', 'Allowed by the policy',
-            `The contract would pay ${amountXlm} XLM to the approved merchant. Budget left after this payment: <b>${ret !== null ? fmt(ret) : '?'} XLM</b>.`,
-            `call:          agent_pay(${amountXlm} XLM)\nto:            ${merchant}\nmin fee:       ${sim.minResourceFee} stroops\nlatest ledger: ${sim.latestLedger}`);
+          showResult(resId, 'ok', 'Allowed',
+            `The contract would pay ${amountXlm} XLM to the approved merchant, leaving ${ret !== null ? fmt(ret) : '?'} XLM of today's budget.`,
+            `call     agent_pay(${amountXlm} XLM)\nto       ${merchant}\nmin fee  ${sim.minResourceFee} stroops\nledger   ${sim.latestLedger}`);
         }
       } catch (err) {
         showResult(resId, 'block', 'Could not reach RPC', err.message);
@@ -854,7 +671,7 @@ agent.<span class="c-f">require_auth</span>();
 
     async function forgedOwner(btn) {
       btn.disabled = true;
-      showResult('sc4Res', 'pending', 'Running on Stellar Testnet...', 'Calling <code>set_paused(true)</code> with a random 2,420-byte signature.');
+      showResult('sc4Res', 'pending', 'Running against Testnet', 'Calling <code>set_paused(true)</code> with a random 2,420 byte signature.');
       try {
         const badSig = crypto.getRandomValues(new Uint8Array(2420));
         const tx = new TransactionBuilder(new Account(Keypair.random().publicKey(), '0'), { fee: '100000', networkPassphrase: Networks.TESTNET })
@@ -863,9 +680,9 @@ agent.<span class="c-f">require_auth</span>();
           .build();
         const sim = await server.simulateTransaction(tx);
         if (rpc.Api.isSimulationError(sim)) {
-          showResult('sc4Res', 'block', 'Rejected: invalid ML-DSA-44 signature',
-            'The Protocol 30 <code>ml_dsa_44_verify</code> host function refused the forged signature, so the vault stayed exactly as it was. Only the real owner key can change the rules.',
-            `call:    set_paused(true, <random 2420 bytes>)\nresult:  ${sim.error.split('\n')[0]}`);
+          showResult('sc4Res', 'block', 'Rejected: signature does not verify',
+            'The Protocol 30 host function <code>ml_dsa_44_verify</code> refused it, so the vault is unchanged. Only the real owner key can change the rules.',
+            `call    set_paused(true, <2420 random bytes>)\nresult  ${sim.error.split('\n')[0]}`);
         } else {
           showResult('sc4Res', 'ok', 'Unexpected', 'The forged signature was not rejected.');
         }
@@ -880,11 +697,11 @@ agent.<span class="c-f">require_auth</span>();
       btn.disabled = true;
       try {
         const kp = Keypair.random();
-        showResult('sc5Res', 'pending', 'Step 1 of 3: funding a throwaway account', `Asking Friendbot to fund <code>${short(kp.publicKey())}</code>...`);
+        showResult('sc5Res', 'pending', '1/3 Funding a throwaway account', `Asking Friendbot to fund <code>${short(kp.publicKey())}</code>.`);
         const fb = await fetch(`https://friendbot.stellar.org/?addr=${encodeURIComponent(kp.publicKey())}`);
         if (!fb.ok) throw new Error(`Friendbot returned HTTP ${fb.status}`);
 
-        showResult('sc5Res', 'pending', 'Step 2 of 3: sending 10 XLM to the vault', 'Building and signing a SAC transfer in your browser...');
+        showResult('sc5Res', 'pending', '2/3 Sending 10 XLM to the vault', 'Building and signing the transfer in your browser.');
         const account = await server.getAccount(kp.publicKey());
         const tx = new TransactionBuilder(account, { fee: '100000', networkPassphrase: Networks.TESTNET })
           .addOperation(new Contract(dep.tokenContractId).call(
@@ -902,7 +719,7 @@ agent.<span class="c-f">require_auth</span>();
         const sent = await server.sendTransaction(prepared);
         if (sent.status === 'ERROR') throw new Error('sendTransaction returned ERROR');
 
-        showResult('sc5Res', 'pending', 'Step 3 of 3: waiting for the ledger to close', `Transaction <code>${sent.hash.slice(0, 12)}...</code> submitted.`);
+        showResult('sc5Res', 'pending', '3/3 Waiting for the ledger to close', `Submitted <code>${sent.hash.slice(0, 12)}</code>.`);
         let ledger = null;
         for (let i = 0; i < 30 && !ledger; i++) {
           await new Promise((r) => setTimeout(r, 1500));
@@ -914,9 +731,9 @@ agent.<span class="c-f">require_auth</span>();
 
         activity.push({ step: 'live_deposit', label: 'You deposited 10 XLM from this page', hash: sent.hash, ledger });
         await loadState();
-        showResult('sc5Res', 'ok', `Confirmed in ledger #${ledger}`,
-          `10 XLM landed in the vault and the balance above has updated. <a href="${EXPLORER}/tx/${sent.hash}" target="_blank" rel="noreferrer">Open this transaction on Stellar Expert &rarr;</a>`,
-          `from:  ${kp.publicKey()}\nto:    ${dep.contractId}\nhash:  ${sent.hash}`);
+        showResult('sc5Res', 'ok', `Confirmed in ledger ${ledger}`,
+          `10 XLM is in the vault and the balance above has updated. <a href="${EXPLORER}/tx/${sent.hash}" target="_blank" rel="noreferrer">See it on Stellar Expert</a>.`,
+          `from  ${kp.publicKey()}\nto    ${dep.contractId}\nhash  ${sent.hash}`);
       } catch (err) {
         showResult('sc5Res', 'block', 'Deposit failed', err.message);
       } finally {
@@ -936,11 +753,11 @@ agent.<span class="c-f">require_auth</span>();
         const tampered = ml_dsa44.verify(sig, bad, publicKey, { context });
         const ms = (performance.now() - t0).toFixed(1);
         showResult('pqRes', ok && !tampered ? 'ok' : 'block',
-          ok && !tampered ? `Signature verified, tampered copy rejected (${ms} ms)` : 'Unexpected result',
-          `Public key ${publicKey.length} bytes, signature ${sig.length} bytes. Flipping a single bit in the message made verification fail, which is what the contract relies on.`,
-          `context:   orbitguard:v1\nvalid:     ${ok}\ntampered:  ${tampered}`);
+          ok && !tampered ? `Original verifies, tampered copy does not (${ms} ms)` : 'Unexpected result',
+          `Public key ${publicKey.length} bytes, signature ${sig.length} bytes. One flipped bit is enough to make verification fail, which is what the contract depends on.`,
+          `context   orbitguard:v1\nvalid     ${ok}\ntampered  ${tampered}`);
       } catch (err) {
-        showResult('pqRes', 'block', 'ML-DSA-44 test failed', err.message);
+        showResult('pqRes', 'block', 'Signature check failed', err.message);
       }
     }
 
