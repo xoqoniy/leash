@@ -1,8 +1,8 @@
-# OrbitGuard
+# Leash
 
-[![OrbitGuard CI](https://github.com/xoqoniy/orbitguard/actions/workflows/ci.yml/badge.svg)](https://github.com/xoqoniy/orbitguard/actions/workflows/ci.yml)
+[![Leash CI](https://github.com/xoqoniy/orbitguard/actions/workflows/ci.yml/badge.svg)](https://github.com/xoqoniy/orbitguard/actions/workflows/ci.yml)
 
-Quantum-safe treasury and bounded AI agent spending vault built for Stellar Protocol 30 ("Bell").
+Give your AI agent a spending leash, not your treasury key. A post-quantum treasury and bounded AI agent spending vault built for Stellar Protocol 30 ("Bell").
 
 - **Live Public App (GitHub Pages):** https://xoqoniy.github.io/orbitguard/
 - **Demo Video (2 min live Testnet walkthrough):** https://youtu.be/GlIr2c4is5E
@@ -12,12 +12,12 @@ Quantum-safe treasury and bounded AI agent spending vault built for Stellar Prot
 
 ```mermaid
 flowchart LR
-  Owner["Human Owner\n(ML-DSA-44 Post-Quantum Key)"] -->|"Policy / Allowlist / Freeze / Rotate\n(NIST FIPS 204 + Anti-Replay Nonce)"| Vault["OrbitGuard Soroban Contract\nProtocol 30 ml_dsa_44_verify"]
+  Owner["Human Owner\n(ML-DSA-44 Post-Quantum Key)"] -->|"Policy / Allowlist / Freeze / Rotate\n(NIST FIPS 204 + Anti-Replay Nonce)"| Vault["Leash Soroban Contract\nProtocol 30 ml_dsa_44_verify"]
   Agent["Autonomous AI Agent\n(Ed25519 Session Key)"] -->|"agent_pay(merchant, amount, memo)"| Vault
   Vault -->|"Enforces per-tx cap, 24h budget,\nexpiry, pause, allowlist"| Merchant["Allowlisted Merchants\n(SAC XLM / USDC)"]
 ```
 
-## Why OrbitGuard (Threat Model & Comparison)
+## Why Leash (Threat Model & Comparison)
 
 Teams giving autonomous AI agents payment access on Stellar face two problems: handing an agent an unrestricted signing key is unsafe, while long-lived treasury keys should be protected against future quantum attacks.
 
@@ -25,11 +25,11 @@ Teams giving autonomous AI agents payment access on Stellar face two problems: h
 | --- | :---: | :---: | :---: | :---: |
 | Raw Ed25519 Agent Hot Wallet | No | No | No | No |
 | Standard Stellar Multisig | Manual per tx | No | Manual | No |
-| **OrbitGuard (Protocol 30)** | **Yes (on-chain)** | **Yes (on-chain)** | **Yes (1 tx)** | **Yes (native `ml_dsa_44_verify`)** |
+| **Leash (Protocol 30)** | **Yes (on-chain)** | **Yes (on-chain)** | **Yes (1 tx)** | **Yes (native `ml_dsa_44_verify`)** |
 
 ## What it does
 
-OrbitGuard separates long-term ownership from day-to-day agent execution inside one Soroban smart contract (`contracts/orbitguard/src/lib.rs`):
+Leash separates long-term ownership from day-to-day agent execution inside one Soroban smart contract (`contracts/orbitguard/src/lib.rs`):
 
 1. **Post-quantum owner authority (Protocol 30 ML-DSA-44):** Every privileged action (`set_agent_policy`, `set_merchant`, `set_paused`, `owner_withdraw`, `rotate_pq_key`) is verified natively on-chain via Stellar Protocol 30's `env.crypto().ml_dsa_44_verify` host function (NIST FIPS 204, 1,312-byte public key, 2,420-byte signature, domain-separated context `orbitguard:v1`, and monotonic anti-replay nonce bound to the contract address).
 2. **Bounded autonomous agent payments (`agent_pay`):** An AI agent signs normal Ed25519 Soroban transactions (`agent.require_auth()`) to transfer Stellar Asset Contract (SAC) tokens only within strict on-chain limits:
