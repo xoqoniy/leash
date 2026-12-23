@@ -976,14 +976,17 @@ agent.<span class="c-f">require_auth</span>();
       if (mode === 'running') {
         nL.classList.add('active-run');
         nM.classList.add('active-run');
+        $('gateStateText').style.color = 'var(--accent)';
         requestAnimationFrame(() => pL.classList.add('running'));
       } else if (mode === 'ok') {
         nM.classList.add('active-ok');
         nR.classList.add('active-ok');
+        $('gateStateText').style.color = 'var(--ok)';
         pL.classList.add('passed');
         requestAnimationFrame(() => pR.classList.add('passed'));
       } else if (mode === 'block') {
         nM.classList.add('active-bad');
+        $('gateStateText').style.color = 'var(--bad)';
         pL.classList.add('blocked');
       }
     }
@@ -1300,7 +1303,7 @@ agent.<span class="c-f">require_auth</span>();
           io.unobserve(e.target);
         }
       });
-    }, { threshold: 0.08 });
+    }, { threshold: 0.01, rootMargin: '120px 0px' });
     document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
 
     document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
